@@ -51,7 +51,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, fontCount }) =
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
         {[
           { label: 'Curated Web Fonts', value: `${fontCount.toLocaleString()}+`, sub: 'Grouped by Family' },
-          { label: 'AE Animations', value: '136', sub: '2D • 3D • Counters • Cards' },
+          { label: 'AE Animations', value: '150', sub: '2D • 3D • Counters • Cards' },
           { label: 'Family ZIP Downloads', value: '1-Click', sub: 'Sub-Categories Included' },
           { label: 'Preview Latency', value: '< 1ms', sub: 'Instant Local Canvas' }
         ].map((stat, i) => (
@@ -84,7 +84,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, fontCount }) =
             Great edits and designs depend on great typography. Yet finding clean font families, downloading every weight and sub-variant together, and learning how to animate them in After Effects has often been scattered across slow websites and cluttered downloads.
           </p>
           <p>
-            We built FontMotions as an all-in-one playground for creators. Browse organized same-name font families with nested sub-categories, download entire families as clean ZIP archives in one click, and explore 136 live 2D, 3D, counter &amp; card After Effects animations with expressions and step-by-step guides.
+            We built FontMotions as an all-in-one playground for creators. Browse organized same-name font families with nested sub-categories, download entire families as clean ZIP archives in one click, and explore 150 live 2D, 3D, counter &amp; card After Effects animations with expressions and step-by-step guides.
           </p>
         </div>
 
@@ -143,9 +143,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, fontCount }) =
             <div className="w-9 h-9 rounded-xl bg-red-600/10 text-red-400 border border-red-500/20 flex items-center justify-center">
               <Clapperboard className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-white">136 Live AE Animations</h3>
+            <h3 className="text-base font-bold text-white">150 Live AE Animations</h3>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-              Explore 54 2D, 26 solid extruded 3D, 20 dedicated counter, and 36 premium scroll &amp; UI card animations with exact settings, detailed English step-by-step guides, and copyable AE expressions.
+              Explore 54 2D, 26 solid extruded 3D, 20 dedicated counter, and 50 smooth loop, scroll &amp; UI card animations with exact settings, detailed English step-by-step guides, and copyable AE expressions.
             </p>
           </div>
 

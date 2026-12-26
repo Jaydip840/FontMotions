@@ -964,7 +964,7 @@ export const CardPreview: React.FC<CardPreviewProps> = React.memo(({
           {tunnelItems.map((it) => (
             <div
               key={it.label}
-              className={`absolute w-14 h-18 h-[68px] rounded-lg border border-white/35 bg-gradient-to-b ${it.bg} p-1.5 flex flex-col justify-between shadow-2xl`}
+              className={`absolute w-14 h-[68px] rounded-lg border border-white/35 bg-gradient-to-b ${it.bg} p-1.5 flex flex-col justify-between shadow-2xl`}
               style={
                 {
                   '--tx': it.tx,
@@ -981,6 +981,323 @@ export const CardPreview: React.FC<CardPreviewProps> = React.memo(({
         </div>
       );
     }
+
+    case 'card-seamless-levitate-loop':
+      return (
+        <div className="flex flex-col items-center justify-center gap-3 select-none">
+          <div
+            className="w-44 rounded-2xl border border-sky-400/50 bg-gradient-to-br from-slate-800 to-slate-950 p-3 shadow-2xl"
+            style={{ animation: `aeCardLevitate ${dur * 1.1}s ease-in-out infinite`, ...pause }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[8px] font-mono font-bold text-sky-300 tracking-wider">FLOAT LOOP</span>
+              <span className="w-2 h-2 rounded-full bg-sky-400" />
+            </div>
+            <div className="text-xs font-black text-white mt-1">Zero Gravity</div>
+            <div className="text-[8px] font-mono text-slate-400">Sine Y + Shadow Sync</div>
+          </div>
+          <span
+            aria-hidden
+            className="w-32 h-2.5 rounded-full bg-black/80 blur-[4px]"
+            style={{ animation: `aeCardLevitateShadow ${dur * 1.1}s ease-in-out infinite`, ...pause }}
+          />
+        </div>
+      );
+
+    case 'card-breathing-pulse-glow':
+      return (
+        <div className="relative flex items-center justify-center select-none">
+          <span
+            aria-hidden
+            className="absolute -inset-2 rounded-3xl bg-sky-500/45 blur-xl pointer-events-none"
+            style={{ animation: `aeCardBreatheHalo ${dur}s ease-in-out infinite`, ...pause }}
+          />
+          <div
+            className="relative w-48 rounded-2xl border border-sky-400/75 bg-slate-950 p-3.5 shadow-2xl"
+            style={{ animation: `aeCardBreathe ${dur}s ease-in-out infinite`, ...pause }}
+          >
+            <div className="text-[8px] font-mono font-bold text-sky-300 tracking-widest">AMBIENT LOOP</div>
+            <div className="text-xs font-black text-white mt-1">Breathing Halo</div>
+            <div className="text-[8px] font-mono text-slate-400 mt-0.5">Scale 97% ↔ 104%</div>
+          </div>
+        </div>
+      );
+
+    case 'card-orbit-floating-trio':
+      return (
+        <div className="relative w-52 h-[118px] flex items-center justify-center select-none">
+          <span className="w-8 h-8 rounded-xl bg-red-600/20 border border-red-500/50 text-[8px] font-mono font-black text-red-300 flex items-center justify-center">
+            CORE
+          </span>
+          <div
+            className="absolute px-2 py-1 rounded-lg border border-sky-400/60 bg-slate-900 text-[8px] font-mono font-bold text-sky-200 shadow-lg"
+            style={{ animation: `aeCardOrbitA ${dur * 1.6}s linear infinite`, ...pause }}
+          >
+            UI
+          </div>
+          <div
+            className="absolute px-2 py-1 rounded-lg border border-emerald-400/60 bg-slate-900 text-[8px] font-mono font-bold text-emerald-200 shadow-lg"
+            style={{ animation: `aeCardOrbitB ${dur * 1.6}s linear infinite`, ...pause }}
+          >
+            FX
+          </div>
+          <div
+            className="absolute px-2 py-1 rounded-lg border border-amber-400/60 bg-slate-900 text-[8px] font-mono font-bold text-amber-200 shadow-lg"
+            style={{ animation: `aeCardOrbitC ${dur * 1.6}s linear infinite`, ...pause }}
+          >
+            3D
+          </div>
+        </div>
+      );
+
+    case 'card-pendulum-sway-hang':
+      return (
+        <div className="relative h-[120px] flex flex-col items-center justify-start select-none">
+          <span className="w-2.5 h-2.5 rounded-full bg-slate-300 border border-slate-950 z-10 shadow" />
+          <div
+            className="origin-top flex flex-col items-center"
+            style={{ animation: `aeCardPendulum ${dur * 0.9}s ease-in-out infinite`, ...pause }}
+          >
+            <span className="w-px h-5 bg-slate-500" />
+            <div className="w-28 rounded-xl border border-amber-400/60 bg-gradient-to-b from-slate-800 to-slate-950 p-2.5 text-center shadow-2xl">
+              <span className="block w-2 h-2 rounded-full bg-slate-950 border border-slate-600 mx-auto mb-1" />
+              <div className="text-[8px] font-mono text-amber-300 font-bold">VIP PASS</div>
+              <div className="text-sm font-black text-white leading-tight">-30%</div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'card-liquid-gradient-border':
+      return (
+        <div className="relative w-52 h-24 rounded-2xl p-[2px] overflow-hidden flex items-center justify-center shadow-2xl select-none">
+          <span
+            aria-hidden
+            className="absolute w-72 h-72 bg-[conic-gradient(from_0deg,#22d3ee,#a855f7,#ec4899,#f59e0b,#22d3ee)]"
+            style={{ animation: `aeCardFluidRim ${dur * 1.2}s linear infinite`, ...pause }}
+          />
+          <div className="relative z-10 w-full h-full rounded-[14px] bg-[#070b14] p-3.5 flex flex-col justify-between">
+            <span className="text-[8px] font-mono font-bold text-fuchsia-300 tracking-widest">LIQUID AURA</span>
+            <div>
+              <div className="text-xs font-black text-white">Iridescent Rim</div>
+              <div className="text-[8px] font-mono text-slate-400">Infinite Gradient Loop</div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'card-infinite-stack-wave':
+      return (
+        <div className="relative w-44 h-24 flex items-center justify-center select-none">
+          {[3, 2, 1, 0].map((idx) => (
+            <div
+              key={idx}
+              className={`absolute w-36 h-16 rounded-xl border ${
+                idx === 0
+                  ? 'border-sky-400/80 bg-slate-800 p-2.5 flex flex-col justify-between shadow-2xl'
+                  : 'border-slate-700 bg-slate-900/90'
+              }`}
+              style={{
+                top: `${16 - idx * 5}px`,
+                transform: `scale(${1 - idx * 0.06})`,
+                opacity: 1 - idx * 0.18,
+                zIndex: 10 - idx,
+                animation: `aeCardStackWave ${dur * 0.9}s ease-in-out ${(idx * 0.16) / speed}s infinite`,
+                ...pause,
+              }}
+            >
+              {idx === 0 && (
+                <>
+                  <span className="text-[8px] font-mono font-bold text-sky-300">WAVE LOOP</span>
+                  <span className="text-[11px] font-black text-white leading-none">4-Layer Ripple</span>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      );
+
+    case 'card-flip-clock-calendar':
+      return (
+        <div className="relative w-24 h-24 rounded-2xl bg-slate-950 border border-slate-700 shadow-2xl flex flex-col overflow-hidden select-none [perspective:400px]">
+          <div className="relative flex-1 bg-slate-800 flex items-end justify-center overflow-hidden">
+            <span className="text-3xl font-black font-mono text-white translate-y-1/2">26</span>
+          </div>
+          <div
+            className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-slate-700 to-slate-800 border-b border-black/80 flex items-end justify-center overflow-hidden origin-bottom z-10"
+            style={{ animation: `aeCardFlipFlap ${dur * 1.1}s ease-in-out infinite`, ...pause }}
+          >
+            <span className="text-3xl font-black font-mono text-white translate-y-1/2">25</span>
+          </div>
+          <div className="relative flex-1 bg-slate-900 border-t border-black flex items-start justify-center overflow-hidden">
+            <span className="text-3xl font-black font-mono text-white -translate-y-1/2">26</span>
+          </div>
+          <span className="absolute top-1 left-2 text-[7px] font-mono text-sky-300 font-bold z-20">DEC</span>
+        </div>
+      );
+
+    case 'card-shutter-slice-open':
+      return (
+        <div className="flex gap-1 w-48 h-24 select-none">
+          <div
+            className="flex-1 rounded-l-xl bg-gradient-to-b from-sky-600 to-slate-900 border border-sky-400/50 flex items-center justify-center text-[10px] font-black font-mono text-white"
+            style={{ animation: `aeCardSliceLeft ${dur * 1.25}s cubic-bezier(0.16,1,0.3,1) infinite`, ...pause }}
+          >
+            SL
+          </div>
+          <div
+            className="flex-1 bg-gradient-to-b from-red-600 to-slate-900 border border-red-400/50 flex items-center justify-center text-[10px] font-black font-mono text-white"
+            style={{ animation: `aeCardSliceRight ${dur * 1.25}s cubic-bezier(0.16,1,0.3,1) ${0.08 / speed}s infinite`, ...pause }}
+          >
+            IC
+          </div>
+          <div
+            className="flex-1 rounded-r-xl bg-gradient-to-b from-emerald-600 to-slate-900 border border-emerald-400/50 flex items-center justify-center text-[10px] font-black font-mono text-white"
+            style={{ animation: `aeCardSliceLeft ${dur * 1.25}s cubic-bezier(0.16,1,0.3,1) ${0.16 / speed}s infinite`, ...pause }}
+          >
+            ED
+          </div>
+        </div>
+      );
+
+    case 'card-radar-scan-sweep':
+      return (
+        <div className="relative w-52 h-24 rounded-2xl border border-emerald-500/45 bg-slate-950 p-3.5 overflow-hidden flex flex-col justify-between shadow-2xl select-none">
+          <div
+            aria-hidden
+            className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-emerald-400/20 to-emerald-400/75 border-r-2 border-emerald-300 pointer-events-none"
+            style={{ animation: `aeCardScannerSweep ${dur * 1.15}s ease-in-out infinite`, ...pause }}
+          />
+          <div className="flex justify-between items-center relative z-10">
+            <span className="text-[8px] font-mono font-bold text-emerald-400 tracking-widest">SCANNING...</span>
+            <span className="text-[8px] font-mono text-slate-500">ID 8492</span>
+          </div>
+          <div className="relative z-10">
+            <div className="text-xs font-black font-mono text-white">VERIFIED PASS</div>
+            <div className="text-[8px] font-mono text-slate-400">Ping-Pong Loop Expr</div>
+          </div>
+        </div>
+      );
+
+    case 'card-vinyl-sleeve-slide':
+      return (
+        <div className="relative w-44 h-24 flex items-center justify-center -ml-6 select-none">
+          <div
+            className="absolute w-20 h-20 rounded-full bg-slate-900 border-2 border-slate-700 flex items-center justify-center shadow-2xl"
+            style={{ animation: `aeCardVinylSlide ${dur * 1.3}s cubic-bezier(0.16,1,0.3,1) infinite`, ...pause }}
+          >
+            <div
+              className="w-full h-full rounded-full flex items-center justify-center bg-[repeating-radial-gradient(circle,#1e293b_0px,#1e293b_2px,#0f172a_3px,#0f172a_5px)]"
+              style={{ animation: `aeCardVinylSpin ${Math.max(1.8, dur)}s linear infinite`, ...pause }}
+            >
+              <span className="w-7 h-7 rounded-full bg-gradient-to-tr from-red-600 to-amber-400 border border-white/40 flex items-center justify-center text-[6px] font-mono font-black text-white">
+                LP
+              </span>
+            </div>
+          </div>
+          <div className="relative z-10 w-24 h-24 rounded-xl border border-slate-600 bg-gradient-to-br from-rose-600 via-slate-900 to-slate-950 p-2.5 flex flex-col justify-between shadow-2xl">
+            <span className="text-[7px] font-mono font-bold text-rose-200">ALBUM</span>
+            <div>
+              <div className="text-[10px] font-black text-white leading-tight">Neon Nights</div>
+              <div className="text-[7px] font-mono text-slate-300">33 RPM</div>
+            </div>
+          </div>
+        </div>
+      );
+
+    case 'card-ribbon-fold-unwrap':
+      return (
+        <div className="flex items-center [perspective:600px] select-none">
+          <div
+            className="w-12 h-20 rounded-l-lg border border-sky-400/50 bg-slate-800 origin-right flex items-center justify-center text-[8px] font-mono font-bold text-sky-300"
+            style={{ animation: `aeCardTrifoldLeft ${dur * 1.35}s cubic-bezier(0.16,1,0.3,1) infinite`, ...pause }}
+          >
+            01
+          </div>
+          <div className="w-14 h-20 border-y border-sky-300/70 bg-gradient-to-b from-slate-700 to-slate-900 flex flex-col items-center justify-center shadow-2xl z-10">
+            <span className="text-[8px] font-mono font-bold text-white">FOLD</span>
+            <span className="text-[7px] font-mono text-sky-300">02</span>
+          </div>
+          <div
+            className="w-12 h-20 rounded-r-lg border border-sky-400/50 bg-slate-800 origin-left flex items-center justify-center text-[8px] font-mono font-bold text-sky-300"
+            style={{ animation: `aeCardTrifoldRight ${dur * 1.35}s cubic-bezier(0.16,1,0.3,1) infinite`, ...pause }}
+          >
+            03
+          </div>
+        </div>
+      );
+
+    case 'card-magnetic-dot-grid':
+      return (
+        <div
+          className="relative w-52 h-24 rounded-2xl border border-slate-700 bg-[#090d16] p-3.5 overflow-hidden flex flex-col justify-between shadow-2xl select-none"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(148,163,184,0.22) 1px, transparent 1px)',
+            backgroundSize: '12px 12px',
+          }}
+        >
+          <span
+            aria-hidden
+            className="absolute left-1/2 top-1/2 -ml-14 -mt-14 w-28 h-28 rounded-full bg-sky-500/35 blur-2xl pointer-events-none"
+            style={{ animation: `aeCardSpotlightDrift ${dur * 1.5}s ease-in-out infinite`, ...pause }}
+          />
+          <span className="relative z-10 text-[8px] font-mono font-bold text-sky-300 tracking-widest">SPOTLIGHT GLOW</span>
+          <div className="relative z-10">
+            <div className="text-xs font-black text-white">Cursor Dot Grid</div>
+            <div className="text-[8px] font-mono text-slate-400">Figure-8 Drift Expr</div>
+          </div>
+        </div>
+      );
+
+    case 'card-ticker-stat-swap':
+      return (
+        <div className="w-48 h-20 rounded-2xl border border-emerald-500/40 bg-slate-900 px-4 overflow-hidden shadow-2xl select-none">
+          <div
+            className="flex flex-col"
+            style={{ animation: `aeCardStatSwap ${Math.max(2.6, dur * 1.35)}s cubic-bezier(0.16,1,0.3,1) infinite`, ...pause }}
+          >
+            {[
+              { l: 'ACTIVE USERS', v: '120K', c: 'text-sky-400' },
+              { l: 'MONTHLY REV', v: '$48K', c: 'text-emerald-400' },
+              { l: 'APP RATING', v: '4.9 ★', c: 'text-amber-300' },
+              { l: 'ACTIVE USERS', v: '120K', c: 'text-sky-400' },
+            ].map((s, i) => (
+              <div key={i} className="h-20 flex flex-col justify-center shrink-0">
+                <span className="text-[8px] font-mono text-slate-400 tracking-widest">{s.l}</span>
+                <span className={`text-xl font-black font-mono leading-tight ${s.c}`}>{s.v}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+
+    case 'card-perspective-floor-glide':
+      return (
+        <div className="relative w-52 h-[116px] overflow-hidden flex items-center justify-center rounded-xl bg-slate-950 select-none">
+          <div
+            className="absolute inset-0 opacity-30"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(56,189,248,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(56,189,248,0.28) 1px, transparent 1px)',
+              backgroundSize: '18px 18px',
+              transform: 'perspective(220px) rotateX(62deg) scale(1.4)',
+            }}
+          />
+          {[0, 1.05, 2.1].map((delay, i) => (
+            <div
+              key={i}
+              className="absolute w-32 h-14 rounded-xl border border-sky-400/70 bg-gradient-to-br from-slate-800 to-slate-950 flex items-center justify-center text-[10px] font-mono font-black text-sky-200 shadow-2xl"
+              style={{
+                animation: `aeCardFloorGlide ${Math.max(2.6, dur)}s linear ${delay / speed}s infinite`,
+                ...pause,
+              }}
+            >
+              FLOOR CARD 0{i + 1}
+            </div>
+          ))}
+          <div aria-hidden className="absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-slate-950 to-transparent pointer-events-none" />
+        </div>
+      );
 
     default:
       return null;

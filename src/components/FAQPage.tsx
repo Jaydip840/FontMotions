@@ -101,7 +101,7 @@ const FAQ_DATA: FAQItem[] = [
     id: 'ae-1',
     category: 'AE Text Animations',
     question: 'What is inside the AE Animations section?',
-    answer: 'The AE Animations page showcases 136 live After Effects animations split into 4 dedicated sections — 54 2D text styles, 26 solid extruded 3D styles, 20 Counters & Numbers animations with expressions, and 36 Card & UI animations (including 5-Card Depth Focus Scroll, 3D Ring Carousel Motion, Curved Arc Gallery, Vertical Reel Feed, 3D Tilted Marquee Wall, Z-Depth Tunnel Scroll, Documentary Evidence, Apple Spec Card, Luxury Gold Foil, Music Now-Playing, Quote Post, VS Comparison, and Command-K Search). Click any card for exact AE settings, detailed English instructions, and copyable expressions.'
+    answer: 'The AE Animations page showcases 150 live After Effects animations split into 4 dedicated sections — 54 2D text styles, 26 solid extruded 3D styles, 20 Counters & Numbers animations with expressions, and 50 Card & UI animations (including endless Levitate/Orbit/Pendulum/Wave/Spotlight loops, 5-Card Depth Focus Scroll, 3D Ring Carousel, Curved Arc Gallery, Vinyl Sleeve, Flip-Clock, Radar Scanner, Tri-Fold, Documentary Evidence, Apple Spec Card, Luxury Gold Foil, and Command-K Search). Click any card for exact AE settings, detailed English instructions, and copyable expressions.'
   },
   {
     id: 'ae-2',
