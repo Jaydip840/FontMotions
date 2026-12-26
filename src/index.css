@@ -1,0 +1,1094 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'Homoarak';
+  src: url('/fonts/Single%20Fonts/HOMOARAK.TTF') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BebasNeue';
+  src: url('/fonts/Bebas%20Neue/BebasNeue-Bold.otf') format('opentype'),
+       url('/fonts/Bebas%20Neue/BebasNeue-Regular.otf') format('opentype'),
+       url('/fonts/Bebas%20Neue/BebasNeue.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BebasNeue-Regular';
+  src: url('/fonts/Bebas%20Neue/BebasNeue-Regular.otf') format('opentype'),
+       url('/fonts/Bebas%20Neue/BebasNeue.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  /* Fluid Root Font Size Scaling per Display Resolution */
+  @media (max-width: 480px) {
+    html {
+      font-size: 13.5px;
+    }
+  }
+
+  @media (min-width: 481px) and (max-width: 768px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
+  @media (min-width: 769px) and (max-width: 1280px) {
+    html {
+      font-size: 15.5px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17.5px;
+    }
+  }
+
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased overflow-x-hidden;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Hide scrollbars globally across Chrome, Safari, Firefox, Edge */
+* {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+*::-webkit-scrollbar {
+  display: none; /* Chrome, Safari and Opera */
+}
+
+/* Hardware accelerated GPU smoothness */
+.gpu-smooth {
+  will-change: transform, opacity;
+}
+
+/* Fade in & Slide Up animation utilities */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Glassmorphism panel utilities (GPU-fast without heavy backdrop blur over moving background) */
+.glass-panel {
+  background: rgba(8, 12, 24, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-panel-hover {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+.glass-panel-hover:hover {
+  background: rgba(15, 20, 36, 0.95);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.glass-input {
+  background: rgba(10, 14, 26, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s ease;
+}
+.glass-input:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+  outline: none;
+}
+
+/* Custom sleek Red Range Sliders */
+input[type="range"] {
+  @apply appearance-none bg-slate-900 h-1.5 rounded cursor-pointer accent-red-500;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  @apply appearance-none w-3.5 h-3.5 rounded bg-red-500 border border-slate-950 shadow hover:scale-125 transition-transform;
+}
+
+/* Scrollbar utility classes */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Text glow utilities */
+.text-glow-red {
+  text-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+}
+
+/* 3D Film Marquee Animations */
+@keyframes filmScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(calc(-50% - 12px), 0, 0);
+  }
+}
+
+@keyframes filmScrollReverse {
+  0% {
+    transform: translate3d(calc(-50% - 12px), 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-film-scroll {
+  animation: filmScroll var(--scroll-duration, 55s) linear infinite;
+  will-change: transform;
+}
+
+.animate-film-scroll-reverse {
+  animation: filmScrollReverse var(--scroll-duration, 60s) linear infinite;
+  will-change: transform;
+}
+
+/* Liquid Water Filling Animation for Social Buttons (GPU transform-only, zero layout thrash) */
+.social-liquid-btn {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.social-liquid-btn:hover {
+  transform: translateY(-2px) scale(1.08);
+  border-color: rgba(239, 68, 68, 0.8);
+}
+
+.liquid-water {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #ff4d4d 0%, #ef4444 40%, #b91c1c 100%);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  animation: liquidWaterFill 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+  border-radius: 9999px;
+}
+
+.social-liquid-btn:hover .liquid-water {
+  animation: none !important;
+  transform: scaleY(1) !important;
+  opacity: 1 !important;
+}
+
+@keyframes liquidWaterFill {
+  0% {
+    transform: scaleY(0);
+    opacity: 0.9;
+  }
+  10%, 22% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  32% {
+    transform: scaleY(0);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+
+/* Lightweight Cascading Red Wave for Logo Letters (transform + color only, no heavy shadow repaints) */
+@keyframes letterRedWave {
+  0%, 48%, 100% {
+    color: #ffffff;
+    transform: translate3d(0, 0, 0);
+  }
+  15%, 32% {
+    color: #ef4444;
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+.logo-letter-wave {
+  display: inline-block;
+  animation: letterRedWave 3.2s ease-in-out infinite;
+}
+
+/* Smooth continuous 360-degree rotation for logo badge icon (GPU Accelerated) */
+.animate-spin-slow {
+  animation: spin 5s linear infinite;
+  transform-origin: center;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Marquee infinite scroll animations */
+@keyframes marqueeLeft {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marqueeRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 40s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: marqueeRight 40s linear infinite;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+/* Responsive Fluid Typography Utilities */
+@layer utilities {
+  .fluid-heading-1 {
+    font-size: clamp(1.5rem, 4vw + 1rem, 3.25rem);
+  }
+  .fluid-heading-2 {
+    font-size: clamp(1.25rem, 3vw + 0.8rem, 2.25rem);
+  }
+  .fluid-body {
+    font-size: clamp(0.85rem, 1.2vw + 0.5rem, 1.1rem);
+  }
+}
+
+/* After Effects Live Text Animation Preview Keyframes */
+@keyframes aeBlinkCursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes aeRgbRed {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  12% { transform: translate(-5px, -1px); opacity: 0.9; }
+  16% { transform: translate(3px, 1px); opacity: 0.85; }
+  20% { transform: translate(0, 0); opacity: 0.25; }
+  55% { transform: translate(-7px, 0); opacity: 0.95; }
+  60% { transform: translate(4px, -2px); opacity: 0.8; }
+  66% { transform: translate(0, 0); opacity: 0.2; }
+}
+
+@keyframes aeRgbBlue {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  12% { transform: translate(5px, 1px); opacity: 0.9; }
+  16% { transform: translate(-3px, -1px); opacity: 0.85; }
+  20% { transform: translate(0, 0); opacity: 0.25; }
+  55% { transform: translate(7px, 0); opacity: 0.95; }
+  60% { transform: translate(-4px, 2px); opacity: 0.8; }
+  66% { transform: translate(0, 0); opacity: 0.2; }
+}
+
+@keyframes aeSliceTop {
+  0%, 18%, 26%, 62%, 70%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  23% { transform: translateX(7px); }
+  64% { transform: translateX(12px); }
+  67% { transform: translateX(-6px); }
+}
+
+@keyframes aeSliceBottom {
+  0%, 18%, 26%, 62%, 70%, 100% { transform: translateX(0); }
+  20% { transform: translateX(10px); }
+  23% { transform: translateX(-6px); }
+  64% { transform: translateX(-12px); }
+  67% { transform: translateX(6px); }
+}
+
+@keyframes aeLightSweep {
+  0% { background-position: -150% 0; }
+  60%, 100% { background-position: 220% 0; }
+}
+
+@keyframes aeNeonPulse {
+  0%, 100% {
+    text-shadow: 0 0 6px currentColor, 0 0 18px currentColor, 0 0 36px currentColor;
+    opacity: 0.95;
+  }
+  50% {
+    text-shadow: 0 0 2px currentColor, 0 0 8px currentColor, 0 0 16px currentColor;
+    opacity: 0.72;
+  }
+}
+
+@keyframes aeMaskWipe {
+  0% { clip-path: inset(0 100% 0 0); opacity: 0.35; }
+  12% { opacity: 1; }
+  55%, 85% { clip-path: inset(0 0% 0 0); opacity: 1; }
+  100% { clip-path: inset(0 100% 0 0); opacity: 0.35; }
+}
+
+@keyframes aeWhipZoom {
+  0% { transform: translate3d(0,0,0) scale(2.15); opacity: 0; }
+  22% { transform: translate3d(0,0,0) scale(0.96); opacity: 1; }
+  32%, 82% { transform: translate3d(0,0,0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0,0,0) scale(1.12); opacity: 0; }
+}
+
+@keyframes aeRubberSquash {
+  0% { transform: scale(0, 1.75); opacity: 0; }
+  20% { transform: scale(1.24, 0.78); opacity: 1; }
+  34% { transform: scale(0.91, 1.09); opacity: 1; }
+  46% { transform: scale(1.04, 0.96); opacity: 1; }
+  56%, 85% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(0, 1.5); opacity: 0; }
+}
+
+@keyframes aePendulum {
+  0% { transform: perspective(600px) rotateX(-92deg); opacity: 0; }
+  18% { transform: perspective(600px) rotateX(28deg); opacity: 1; }
+  34% { transform: perspective(600px) rotateX(-16deg); opacity: 1; }
+  48% { transform: perspective(600px) rotateX(9deg); opacity: 1; }
+  62% { transform: perspective(600px) rotateX(-4deg); opacity: 1; }
+  74%, 88% { transform: perspective(600px) rotateX(0deg); opacity: 1; }
+  100% { transform: perspective(600px) rotateX(-92deg); opacity: 0; }
+}
+
+@keyframes aeCinematicPush {
+  0% { transform: scale(0.88); opacity: 0; letter-spacing: 0.08em; }
+  28% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { transform: scale(1.08); opacity: 0; letter-spacing: 0.2em; }
+}
+
+@keyframes aeWaveLetter {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-16px); }
+}
+
+@keyframes aeTrackingSpread {
+  0% { letter-spacing: 0.45em; opacity: 0; }
+  45%, 82% { letter-spacing: 0.04em; opacity: 1; }
+  100% { letter-spacing: 0.4em; opacity: 0; }
+}
+
+.ae-cursor-blink {
+  animation: aeBlinkCursor 0.8s steps(1) infinite;
+}
+
+/* 3D Extruded After Effects Text Animation Keyframes */
+@keyframes ae3dExtrudeOrbit {
+  0%, 100% { transform: perspective(700px) rotateY(-28deg) rotateX(10deg); }
+  50% { transform: perspective(700px) rotateY(28deg) rotateX(-8deg); }
+}
+
+@keyframes ae3dIsometricFloat {
+  0%, 100% { transform: perspective(700px) rotateX(22deg) rotateY(-20deg) rotateZ(-4deg) translateY(0px); }
+  50% { transform: perspective(700px) rotateX(16deg) rotateY(-14deg) rotateZ(-2deg) translateY(-12px); }
+}
+
+@keyframes ae3dTunnelFly {
+  0% { transform: perspective(600px) translate3d(0, 0, -340px) scale(0.38); opacity: 0; }
+  28% { transform: perspective(600px) translate3d(0, 0, 0) scale(1); opacity: 1; }
+  74% { transform: perspective(600px) translate3d(0, 0, 18px) scale(1.04); opacity: 1; }
+  100% { transform: perspective(600px) translate3d(0, 0, 220px) scale(1.75); opacity: 0; }
+}
+
+@keyframes ae3dBevelFlip {
+  0% { transform: perspective(750px) rotateY(-180deg) scale(0.92); opacity: 0.25; }
+  36% { transform: perspective(750px) rotateY(12deg) scale(1.02); opacity: 1; }
+  50%, 82% { transform: perspective(750px) rotateY(0deg) scale(1); opacity: 1; }
+  100% { transform: perspective(750px) rotateY(180deg) scale(0.92); opacity: 0.25; }
+}
+
+@keyframes ae3dWaveRibbon {
+  0%, 100% { transform: perspective(550px) translateZ(0px) rotateX(0deg); }
+  50% { transform: perspective(550px) translateZ(32px) rotateX(28deg) translateY(-8px); }
+}
+
+@keyframes ae3dExtrudeShadow {
+  0%, 100% { opacity: 0.55; transform: scaleX(0.96) translateY(14px); }
+  50% { opacity: 0.35; transform: scaleX(0.84) translateY(20px); }
+}
+
+@keyframes ae3dCubeTumble {
+  0% { transform: perspective(750px) rotateX(0deg); }
+  38% { transform: perspective(750px) rotateX(360deg); }
+  100% { transform: perspective(750px) rotateX(360deg); }
+}
+
+@keyframes ae3dDiagonalSlam {
+  0% { transform: perspective(700px) translate3d(-120px, -70px, 240px) rotateX(-38deg) rotateY(42deg) rotateZ(-14deg) scale(1.6); opacity: 0; }
+  22% { transform: perspective(700px) translate3d(6px, 4px, -20px) rotateX(4deg) rotateY(-5deg) rotateZ(2deg) scale(0.96); opacity: 1; }
+  34%, 84% { transform: perspective(700px) translate3d(0, 0, 0) rotateX(-8deg) rotateY(12deg) rotateZ(0deg) scale(1); opacity: 1; }
+  100% { transform: perspective(700px) translate3d(120px, 60px, -180px) rotateX(25deg) rotateY(-30deg) scale(0.7); opacity: 0; }
+}
+
+@keyframes ae3dCarousel {
+  0%, 100% { transform: perspective(850px) rotateX(12deg) rotateY(-46deg) translateZ(20px); }
+  50% { transform: perspective(850px) rotateX(12deg) rotateY(46deg) translateZ(20px); }
+}
+
+@keyframes ae3dHorizonRise {
+  0% { transform: perspective(650px) rotateX(86deg) translateY(22px); opacity: 0; }
+  32%, 82% { transform: perspective(650px) rotateX(10deg) translateY(0px); opacity: 1; }
+  100% { transform: perspective(650px) rotateX(86deg) translateY(22px); opacity: 0; }
+}
+
+@keyframes ae3dGoldSpin {
+  0%, 100% { transform: perspective(750px) rotateY(-26deg) rotateX(8deg); }
+  50% { transform: perspective(750px) rotateY(26deg) rotateX(-6deg); }
+}
+
+@keyframes ae3dCyberSpin {
+  0% { transform: perspective(750px) rotateX(12deg) rotateY(-28deg); }
+  25% { transform: perspective(750px) rotateX(-10deg) rotateY(0deg); }
+  50% { transform: perspective(750px) rotateX(-12deg) rotateY(28deg); }
+  75% { transform: perspective(750px) rotateX(10deg) rotateY(0deg); }
+  100% { transform: perspective(750px) rotateX(12deg) rotateY(-28deg); }
+}
+
+@keyframes ae3dFirePulse {
+  0%, 100% { transform: perspective(700px) rotateX(12deg) rotateY(-18deg) scale(1); }
+  50% { transform: perspective(700px) rotateX(16deg) rotateY(18deg) scale(1.05); }
+}
+
+@keyframes ae3dIceFloat {
+  0%, 100% { transform: perspective(750px) rotateX(14deg) rotateY(-22deg) translateY(0px); }
+  50% { transform: perspective(750px) rotateX(10deg) rotateY(20deg) translateY(-10px); }
+}
+
+/* Additional 2D AE Animation Keyframes */
+@keyframes aeSplitTop {
+  0% { transform: translateX(-80px); opacity: 0; }
+  26%, 80% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(80px); opacity: 0; }
+}
+
+@keyframes aeSplitBottom {
+  0% { transform: translateX(80px); opacity: 0; }
+  26%, 80% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-80px); opacity: 0; }
+}
+
+@keyframes aeStrokeFill {
+  0%, 12% { opacity: 0; }
+  45%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes aeSkewWhip {
+  0% { transform: translate3d(-120px, 0, 0) skewX(-28deg); opacity: 0; }
+  26% { transform: translate3d(10px, 0, 0) skewX(10deg); opacity: 1; }
+  38%, 82% { transform: translate3d(0, 0, 0) skewX(0deg); opacity: 1; }
+  100% { transform: translate3d(120px, 0, 0) skewX(24deg); opacity: 0; }
+}
+
+@keyframes aeEchoTrail {
+  0% { transform: scale(1.6); opacity: 0; }
+  28%, 82% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(0.92); opacity: 0; }
+}
+
+@keyframes aeCenterExpand {
+  0% { letter-spacing: -0.32em; transform: scale(0.65); opacity: 0; }
+  34%, 82% { letter-spacing: 0.04em; transform: scale(1); opacity: 1; }
+  100% { letter-spacing: 0.16em; transform: scale(1.06); opacity: 0; }
+}
+
+@keyframes aeFlashPop {
+  0% { transform: translate3d(0,0,0) scale(1.22); opacity: 0; text-shadow: -7px 0 #ff2244, 7px 0 #00e5ff; }
+  18% { transform: translate3d(0,0,0) scale(0.98); opacity: 1; text-shadow: -4px 0 #ff2244, 4px 0 #00e5ff; }
+  32%, 85% { transform: translate3d(0,0,0) scale(1); opacity: 1; text-shadow: 0 0 0 transparent; }
+  100% { transform: translate3d(0,0,0) scale(1.06); opacity: 0; text-shadow: -5px 0 #ff2244, 5px 0 #00e5ff; }
+}
+
+@keyframes aeAuroraShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes aeVhsWobble {
+  0%, 100% { transform: skewX(0deg) translate3d(0,0,0); text-shadow: -3px 0 0 rgba(255,40,80,0.7), 3px 0 0 rgba(0,220,255,0.65); }
+  20% { transform: skewX(2deg) translate3d(-3px,0,0); }
+  40% { transform: skewX(-1.5deg) translate3d(4px,0,0); }
+  60% { transform: skewX(3deg) translate3d(-2px,0,0); }
+  80% { transform: skewX(-2deg) translate3d(2px,0,0); }
+}
+
+@keyframes aeSpotlightBeam {
+  0% { background-position: -60% 0; }
+  55%, 100% { background-position: 160% 0; }
+}
+
+/* 24 Popular World-Famous AE Text Animation Keyframes (GPU-friendly) */
+@keyframes aeMarkerSwipe {
+  0% { transform: scaleX(0); opacity: 0.9; }
+  28%, 80% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0); transform-origin: right center; opacity: 0; }
+}
+
+@keyframes aeMarkerText {
+  0%, 10% { opacity: 0; transform: translate3d(-10px, 0, 0); }
+  30%, 80% { opacity: 1; transform: translate3d(0, 0, 0); }
+  100% { opacity: 0; transform: translate3d(8px, 0, 0); }
+}
+
+@keyframes aeCaptionBox {
+  0% { transform: scaleX(0); opacity: 0; }
+  24%, 80% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+@keyframes aeCaptionText {
+  0%, 14% { transform: translate3d(0, 100%, 0); opacity: 0; }
+  36%, 78% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(0, -100%, 0); opacity: 0; }
+}
+
+@keyframes aeAppleFade {
+  0% { transform: translate3d(0, 20px, 0) scale(0.96); opacity: 0; }
+  35%, 80% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, -12px, 0) scale(1.01); opacity: 0; }
+}
+
+@keyframes aeCreatorPop {
+  0% { transform: scale(0.2) rotate(-8deg); opacity: 0; }
+  18% { transform: scale(1.16) rotate(3deg); opacity: 1; }
+  28% { transform: scale(0.96) rotate(-1.5deg); opacity: 1; }
+  36%, 82% { transform: scale(1) rotate(-2deg); opacity: 1; }
+  100% { transform: scale(0.85) rotate(5deg); opacity: 0; }
+}
+
+@keyframes aeLyricBeat {
+  0%, 100% { transform: scale(1) rotate(-3deg); }
+  12% { transform: scale(1.14) rotate(3deg); }
+  28% { transform: scale(0.99) rotate(2deg); }
+  50% { transform: scale(1) rotate(3deg); }
+  62% { transform: scale(1.14) rotate(-3deg); }
+  78% { transform: scale(0.99) rotate(-2deg); }
+}
+
+@keyframes aeLowerThirdBar {
+  0% { transform: scaleY(0); opacity: 0; }
+  18%, 82% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+
+@keyframes aeLowerThirdText {
+  0%, 12% { transform: translate3d(-105%, 0, 0); opacity: 0; }
+  36%, 78% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(-105%, 0, 0); opacity: 0; }
+}
+
+@keyframes aeShutterSlats {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scaleY(0.15); }
+  26%, 82% { opacity: 1; transform: translate3d(0, 0, 0) scaleY(1); }
+  100% { opacity: 0; transform: translate3d(0, -14px, 0) scaleY(0.15); }
+}
+
+@keyframes aeUnderlineDraw {
+  0% { transform: scaleX(0); transform-origin: left center; opacity: 1; }
+  32%, 78% { transform: scaleX(1); transform-origin: left center; opacity: 1; }
+  100% { transform: scaleX(0); transform-origin: right center; opacity: 0; }
+}
+
+@keyframes aeUnderlineText {
+  0%, 12% { transform: translate3d(0, 26px, 0); opacity: 0; }
+  38%, 78% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(0, 26px, 0); opacity: 0; }
+}
+
+@keyframes aeCurtainOpen {
+  0% { clip-path: inset(0 50% 0 50%); transform: scale(1.08); opacity: 0.4; }
+  34%, 80% { clip-path: inset(0 0% 0 0%); transform: scale(1); opacity: 1; }
+  100% { clip-path: inset(0 50% 0 50%); transform: scale(1.04); opacity: 0.4; }
+}
+
+@keyframes aeLiquidWave {
+  0%, 100% { transform: translate3d(0, -6px, 0) skewY(-3deg) scaleY(1.04); }
+  50% { transform: translate3d(0, 6px, 0) skewY(3deg) scaleY(0.96); }
+}
+
+@keyframes aeCrtFlicker {
+  0%, 100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  24% { opacity: 0.88; transform: translate3d(0.5px, 0, 0); }
+  50% { opacity: 0.96; transform: translate3d(-0.5px, 0, 0); }
+  76% { opacity: 0.82; }
+}
+
+@keyframes aeStarWarsCrawl {
+  0% { transform: perspective(360px) rotateX(56deg) translate3d(0, 62px, -10px) scale(1.18); opacity: 0; }
+  18% { opacity: 1; }
+  78% { opacity: 0.9; }
+  100% { transform: perspective(360px) rotateX(56deg) translate3d(0, -68px, -120px) scale(0.55); opacity: 0; }
+}
+
+@keyframes aeAnimeShake {
+  0% { transform: scale(1.75) translate3d(0, 0, 0); opacity: 0; }
+  12% { transform: scale(0.96) translate3d(-8px, 5px, 0); opacity: 1; }
+  18% { transform: scale(1.03) translate3d(7px, -6px, 0); opacity: 1; }
+  24% { transform: scale(0.99) translate3d(-5px, -3px, 0); opacity: 1; }
+  30% { transform: scale(1.01) translate3d(4px, 3px, 0); opacity: 1; }
+  38%, 84% { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: scale(1.12) translate3d(0, 0, 0); opacity: 0; }
+}
+
+@keyframes aeSmokeDrift {
+  0% { transform: translate3d(-24px, 0, 0) scale(1.06); opacity: 0; }
+  36%, 76% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(24px, 0, 0) scale(1.04); opacity: 0; }
+}
+
+@keyframes aeSynthChrome {
+  0% { background-position: 0% 50%; transform: skewX(-8deg) scale(1); }
+  50% { background-position: 100% 50%; transform: skewX(-8deg) scale(1.04); }
+  100% { background-position: 0% 50%; transform: skewX(-8deg) scale(1); }
+}
+
+@keyframes aeElasticSnap {
+  0% { letter-spacing: 0.48em; opacity: 0; transform: scale(0.88); }
+  30% { letter-spacing: -0.06em; opacity: 1; transform: scale(1.05); }
+  42% { letter-spacing: 0.08em; opacity: 1; transform: scale(0.98); }
+  54%, 82% { letter-spacing: 0.03em; opacity: 1; transform: scale(1); }
+  100% { letter-spacing: 0.36em; opacity: 0; transform: scale(0.94); }
+}
+
+/* 6 New Solid 3D AE Keyframes (GPU-only transform) */
+@keyframes ae3dCinemaRed {
+  0%, 100% { transform: perspective(750px) rotateX(10deg) rotateY(-22deg); }
+  50% { transform: perspective(750px) rotateX(14deg) rotateY(22deg); }
+}
+
+@keyframes ae3dMatrixGreen {
+  0%, 100% { transform: perspective(750px) rotateX(12deg) rotateY(22deg) translateY(0px); }
+  50% { transform: perspective(750px) rotateX(6deg) rotateY(-22deg) translateY(-8px); }
+}
+
+@keyframes ae3dFigureEight {
+  0% { transform: perspective(750px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  25% { transform: perspective(750px) rotateX(14deg) rotateY(22deg) rotateZ(2.5deg); }
+  50% { transform: perspective(750px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+  75% { transform: perspective(750px) rotateX(-14deg) rotateY(-22deg) rotateZ(-2.5deg); }
+  100% { transform: perspective(750px) rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+}
+
+@keyframes ae3dGlitchJitter {
+  0%, 62%, 100% { transform: perspective(720px) rotateX(12deg) rotateY(-14deg) translate3d(0, 0, 0); }
+  66% { transform: perspective(720px) rotateX(14deg) rotateY(-10deg) translate3d(-6px, 2px, 0); }
+  72% { transform: perspective(720px) rotateX(10deg) rotateY(-18deg) translate3d(7px, -2px, 0); }
+  78% { transform: perspective(720px) rotateX(16deg) rotateY(-12deg) translate3d(-4px, -1px, 0); }
+  84% { transform: perspective(720px) rotateX(12deg) rotateY(-14deg) translate3d(5px, 2px, 0); }
+}
+
+@keyframes ae3dBarrelSpin {
+  0% { transform: perspective(700px) rotateY(-180deg) rotateZ(-22deg) scale(0.32); opacity: 0; }
+  36%, 80% { transform: perspective(700px) rotateY(0deg) rotateZ(0deg) scale(1); opacity: 1; }
+  100% { transform: perspective(700px) rotateY(160deg) rotateZ(18deg) scale(0.4); opacity: 0; }
+}
+
+/* Counter Animations Keyframes (GPU-only) */
+@keyframes aeCountdownSlam {
+  0% { transform: scale(1.65); opacity: 0; }
+  18% { transform: scale(0.94); opacity: 1; }
+  32%, 85% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.86); opacity: 0; }
+}
+
+@keyframes aeRecBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.2; }
+}
+
+@keyframes aeMilestonePop {
+  0%, 60%, 100% { transform: scale(1); }
+  70% { transform: scale(1.22); }
+  80% { transform: scale(0.95); }
+  90% { transform: scale(1.06); }
+}
+
+/* Final 15 Iconic AE Animation Keyframes (GPU-only) */
+@keyframes aeStampSlam {
+  0% { transform: scale(2.8) rotate(-14deg); opacity: 0; }
+  14% { transform: scale(0.94) rotate(-6deg); opacity: 1; }
+  22% { transform: scale(1.03) rotate(-7.5deg); opacity: 1; }
+  28%, 82% { transform: scale(1) rotate(-7deg); opacity: 1; }
+  100% { transform: scale(0.9) rotate(-7deg); opacity: 0; }
+}
+
+@keyframes aeHandwriteDraw {
+  0% { clip-path: inset(0 100% 0 0); opacity: 0.7; }
+  55%, 82% { clip-path: inset(0 0% 0 0); opacity: 1; }
+  100% { clip-path: inset(0 0% 0 100%); opacity: 0.4; }
+}
+
+@keyframes aeHandwriteFill {
+  0%, 42% { opacity: 0; }
+  62%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes aeMirrorRise {
+  0% { transform: translate3d(0, 14px, 0); opacity: 0; }
+  32%, 80% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(0, 10px, 0); opacity: 0; }
+}
+
+@keyframes aeMirrorRefl {
+  0% { transform: scaleY(-1) translate3d(0, 14px, 0); opacity: 0; }
+  32%, 80% { transform: scaleY(-1) translate3d(0, 0, 0); opacity: 0.34; }
+  100% { transform: scaleY(-1) translate3d(0, 10px, 0); opacity: 0; }
+}
+
+@keyframes aeNetflixZoom {
+  0% { transform: scale(0.78); letter-spacing: 0.02em; opacity: 0; }
+  22% { opacity: 1; }
+  78% { transform: scale(1.12); letter-spacing: 0.14em; opacity: 1; }
+  100% { transform: scale(1.22); letter-spacing: 0.2em; opacity: 0; }
+}
+
+@keyframes aeMarqueeLoop {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes aeSplitFlap {
+  0%, 10% { transform: perspective(400px) rotateX(85deg); opacity: 0.2; }
+  30%, 82% { transform: perspective(400px) rotateX(0deg); opacity: 1; }
+  100% { transform: perspective(400px) rotateX(-85deg); opacity: 0.2; }
+}
+
+@keyframes aePaperBoil {
+  0% { transform: translate3d(0, 0, 0) rotate(-0.6deg); }
+  25% { transform: translate3d(1px, -1.5px, 0) rotate(0.7deg); }
+  50% { transform: translate3d(-1.5px, 1px, 0) rotate(-0.4deg); }
+  75% { transform: translate3d(1px, 1.5px, 0) rotate(0.8deg); }
+  100% { transform: translate3d(-1px, -1px, 0) rotate(-0.6deg); }
+}
+
+@keyframes aeLensShimmer {
+  0%, 100% { opacity: 0.32; transform: scale(1.06); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ae3dChromeLiquid {
+  0%, 100% { transform: perspective(750px) rotateX(12deg) rotateY(-24deg); }
+  50% { transform: perspective(750px) rotateX(-6deg) rotateY(24deg); }
+}
+
+@keyframes ae3dAmberOrbit {
+  0% { transform: perspective(750px) rotateX(22deg) rotateY(-26deg) rotateZ(-3deg); }
+  50% { transform: perspective(750px) rotateX(4deg) rotateY(26deg) rotateZ(3deg); }
+  100% { transform: perspective(750px) rotateX(22deg) rotateY(-26deg) rotateZ(-3deg); }
+}
+
+/* 20 Cards & UI Animation Keyframes (GPU-only transform/opacity) */
+@keyframes aeCardSlideUp {
+  0% { transform: translate3d(0, 34px, 0) scale(0.95); opacity: 0; }
+  28%, 80% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, -14px, 0) scale(0.97); opacity: 0; }
+}
+
+@keyframes aeCardFlip3D {
+  0%, 15% { transform: perspective(650px) rotateY(0deg); }
+  45%, 65% { transform: perspective(650px) rotateY(180deg); }
+  95%, 100% { transform: perspective(650px) rotateY(360deg); }
+}
+
+@keyframes aeCardFanLeft {
+  0%, 12% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  38%, 80% { transform: rotate(-16deg) translate3d(-28px, 4px, 0); }
+  100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+}
+
+@keyframes aeCardFanRight {
+  0%, 12% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  38%, 80% { transform: rotate(16deg) translate3d(28px, 4px, 0); }
+  100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+}
+
+@keyframes aeCardCarouselTrack {
+  0%, 20% { transform: translate3d(44px, 0, 0); }
+  36%, 56% { transform: translate3d(0px, 0, 0); }
+  72%, 90% { transform: translate3d(-44px, 0, 0); }
+  100% { transform: translate3d(44px, 0, 0); }
+}
+
+@keyframes aeCardSheen {
+  0% { transform: translate3d(-150%, 0, 0) skewX(-24deg); }
+  48%, 100% { transform: translate3d(260%, 0, 0) skewX(-24deg); }
+}
+
+@keyframes aeCardBouncePop {
+  0% { transform: scale(0.25); opacity: 0; }
+  20% { transform: scale(1.14); opacity: 1; }
+  32% { transform: scale(0.95); opacity: 1; }
+  44% { transform: scale(1.04); opacity: 1; }
+  54%, 82% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+
+@keyframes aeCardParallaxTilt {
+  0%, 100% { transform: perspective(650px) rotateX(10deg) rotateY(-14deg); }
+  50% { transform: perspective(650px) rotateX(-8deg) rotateY(14deg); }
+}
+
+@keyframes aeCardStackSwipe {
+  0%, 18% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; z-index: 3; }
+  40% { transform: translate3d(78px, -6px, 0) rotate(14deg); opacity: 0; z-index: 3; }
+  42% { transform: translate3d(0, -14px, 0) scale(0.84) rotate(0deg); opacity: 0.45; z-index: 1; }
+  78%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); opacity: 1; z-index: 3; }
+}
+
+@keyframes aeCardMorphExpand {
+  0%, 14% { width: 88px; height: 32px; border-radius: 999px; }
+  40%, 78% { width: 176px; height: 96px; border-radius: 14px; }
+  100% { width: 88px; height: 32px; border-radius: 999px; }
+}
+
+@keyframes aeCardMorphInner {
+  0%, 26% { opacity: 0; transform: translate3d(0, 8px, 0); }
+  44%, 74% { opacity: 1; transform: translate3d(0, 0, 0); }
+  88%, 100% { opacity: 0; transform: translate3d(0, 6px, 0); }
+}
+
+@keyframes aeCardMorphPill {
+  0%, 20% { opacity: 1; }
+  30%, 82% { opacity: 0; }
+  94%, 100% { opacity: 1; }
+}
+
+@keyframes aeCardWipeCurtain {
+  0% { clip-path: inset(0 50% 0 50%); opacity: 0.4; }
+  32%, 80% { clip-path: inset(0 0% 0 0%); opacity: 1; }
+  100% { clip-path: inset(0 50% 0 50%); opacity: 0.4; }
+}
+
+@keyframes aeCardBentoTile {
+  0% { transform: scale(0.68) translate3d(0, 10px, 0); opacity: 0; }
+  28%, 78% { transform: scale(1) translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: scale(0.84) translate3d(0, 6px, 0); opacity: 0; }
+}
+
+@keyframes aeCardBorderSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes aeCardSkewWhip {
+  0% { transform: translate3d(-110px, 0, 0) skewX(-18deg); opacity: 0; }
+  22% { transform: translate3d(8px, 0, 0) skewX(8deg); opacity: 1; }
+  34%, 80% { transform: translate3d(0, 0, 0) skewX(0deg); opacity: 1; }
+  100% { transform: translate3d(110px, 0, 0) skewX(18deg); opacity: 0; }
+}
+
+@keyframes aeCardAccordionBody {
+  0%, 16% { max-height: 0px; opacity: 0; }
+  44%, 78% { max-height: 54px; opacity: 1; }
+  100% { max-height: 0px; opacity: 0; }
+}
+
+@keyframes aeCardChevronSpin {
+  0%, 16% { transform: rotate(0deg); }
+  44%, 78% { transform: rotate(180deg); }
+  100% { transform: rotate(0deg); }
+}
+
+@keyframes aeCardToastDrop {
+  0% { transform: translate3d(0, -48px, 0) scale(0.94); opacity: 0; }
+  18% { transform: translate3d(0, 4px, 0) scale(1); opacity: 1; }
+  26%, 78% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, -48px, 0) scale(0.94); opacity: 0; }
+}
+
+@keyframes aeCardPulseRing {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes aeCardPricingFocus {
+  0%, 16% { transform: scale(1) translate3d(0, 0, 0); }
+  36%, 78% { transform: scale(1.12) translate3d(0, -6px, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes aeCardPolaroidDrop {
+  0% { transform: scale(1.42) rotate(14deg); opacity: 0; }
+  26% { transform: scale(0.98) rotate(-6deg); opacity: 1; }
+  38%, 80% { transform: scale(1) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(0.9) rotate(-8deg); opacity: 0; }
+}
+
+@keyframes aeCardGlitchUi {
+  0%, 58%, 100% { transform: translate3d(0, 0, 0); opacity: 1; }
+  62% { transform: translate3d(-4px, 1px, 0); opacity: 0.85; }
+  68% { transform: translate3d(5px, -2px, 0); opacity: 0.92; }
+  74% { transform: translate3d(-3px, 0, 0); opacity: 0.8; }
+  80% { transform: translate3d(3px, 1px, 0); opacity: 0.95; }
+}
+
+@keyframes aeCardBarGrow {
+  0%, 10% { transform: scaleY(0); }
+  40%, 80% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+
+/* 10 Premium Edit Card Keyframes (GPU-only) */
+@keyframes aeCardEvidenceDrop {
+  0% { transform: scale(1.18) rotate(-5deg); opacity: 0; }
+  20%, 82% { transform: scale(1) rotate(-2.5deg); opacity: 1; }
+  100% { transform: scale(0.95) rotate(-4deg); opacity: 0; }
+}
+
+@keyframes aeCardHighlightSwipe {
+  0%, 18% { transform: scaleX(0); }
+  42%, 82% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+@keyframes aeCardAppleLift {
+  0% { transform: translate3d(0, 26px, 0) scale(0.94); opacity: 0; }
+  32%, 80% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  100% { transform: translate3d(0, -10px, 0) scale(0.98); opacity: 0; }
+}
+
+@keyframes aeCardGoldGlint {
+  0% { transform: translate3d(-160%, 0, 0) skewX(-28deg); }
+  52%, 100% { transform: translate3d(280%, 0, 0) skewX(-28deg); }
+}
+
+@keyframes aeCardEqBounce {
+  0%, 100% { transform: scaleY(0.28); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes aeCardProgressScrub {
+  0% { transform: scaleX(0.05); }
+  85%, 100% { transform: scaleX(1); }
+}
+
+@keyframes aeCardQuoteFloat {
+  0%, 100% { transform: perspective(650px) rotateX(4deg) rotateY(-6deg) translateY(0px); }
+  50% { transform: perspective(650px) rotateX(-3deg) rotateY(6deg) translateY(-5px); }
+}
+
+@keyframes aeCardRuleDraw {
+  0%, 10% { transform: scaleX(0); }
+  38%, 82% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+
+@keyframes aeCardTimelineGrow {
+  0% { transform: scaleY(0); }
+  32%, 84% { transform: scaleY(1); }
+  100% { transform: scaleY(0); }
+}
+
+@keyframes aeCardVsLeft {
+  0% { transform: translate3d(-28px, 0, 0); opacity: 0; }
+  28%, 82% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(-20px, 0, 0); opacity: 0; }
+}
+
+@keyframes aeCardVsRight {
+  0% { transform: translate3d(28px, 0, 0); opacity: 0; }
+  28%, 82% { transform: translate3d(0, 0, 0); opacity: 1; }
+  100% { transform: translate3d(20px, 0, 0); opacity: 0; }
+}
+
+@keyframes aeCardVsPop {
+  0%, 14% { transform: scale(0) rotate(-25deg); opacity: 0; }
+  30% { transform: scale(1.2) rotate(4deg); opacity: 1; }
+  40%, 80% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0.7); opacity: 0; }
+}
+
+@keyframes aeCardRingDraw {
+  0%, 10% { stroke-dashoffset: 175; }
+  52%, 82% { stroke-dashoffset: 14; }
+  100% { stroke-dashoffset: 175; }
+}
+
+@keyframes aeCardCmdRow {
+  0%, 35% { opacity: 0.45; }
+  50%, 82% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+/* 6 Scroll & 3D Carousel Card Keyframes (GPU-only) */
+@keyframes aeCardWallRowLeft {
+  0% { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes aeCardWallRowRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0%, 0, 0); }
+}
+
+@keyframes aeCardVerticalScroll {
+  0% { transform: translate3d(0, 0%, 0); }
+  100% { transform: translate3d(0, -50%, 0); }
+}
+
+@keyframes aeCardZTunnel {
+  0% { transform: perspective(550px) translate3d(var(--tx, 0px), var(--ty, 0px), -340px) scale(0.55); opacity: 0; }
+  22% { opacity: 0.9; }
+  75% { opacity: 1; }
+  100% { transform: perspective(550px) translate3d(var(--tx, 0px), var(--ty, 0px), 180px) scale(1.25); opacity: 0; }
+}
