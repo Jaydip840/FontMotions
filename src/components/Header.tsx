@@ -176,21 +176,14 @@ export const Header: React.FC<HeaderProps> = ({
             transition={{ duration: 0.15, ease: 'easeOut' }}
             className="flex items-center gap-3 cursor-pointer shrink-0 select-none group"
           >
-            {/* Animated Rotating Futuristic Cyber SVG Icon Badge */}
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-red-600 via-red-500 to-rose-400 p-[1.5px] shadow-lg shadow-red-600/30 shrink-0 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center relative overflow-hidden">
-                <svg className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-red-500 animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M3 16C6 10 9 18 12 12C15 6 18 14 21 8" stroke="url(#cyber-grad)" strokeWidth="2.2" />
-                  <circle cx="12" cy="12" r="2.5" fill="#ef4444" stroke="#ffffff" strokeWidth="1.2" />
-                  <defs>
-                    <linearGradient id="cyber-grad" x1="3" y1="12" x2="21" y2="12" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#ffffff" />
-                      <stop offset="0.5" stopColor="#ef4444" />
-                      <stop offset="1" stopColor="#f43f5e" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-              </div>
+            {/* FontMotions Brushed-Steel FM Claw Logo */}
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950/90 border border-red-500/35 shadow-[0_0_16px_rgba(239,68,68,0.28)] shrink-0 flex items-center justify-center p-0.5 group-hover:scale-105 group-hover:border-red-500/65 transition-all duration-200 overflow-hidden">
+              <img
+                src="/fm-logo.png"
+                alt="FontMotions FM Logo"
+                className="w-full h-full object-contain drop-shadow-[0_2px_6px_rgba(239,68,68,0.45)]"
+                draggable={false}
+              />
             </div>
 
             {/* Permanent HOMOARAK Brand Title with Cascading Red Glowing Letters */}
