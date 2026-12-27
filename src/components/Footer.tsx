@@ -1,6 +1,6 @@
 import React from 'react';
 import { SPAView } from '../types/font';
-import { ShieldCheck, Heart, Clapperboard, ArrowUpRight, ArrowUp } from 'lucide-react';
+import { ShieldCheck, Heart, Crown, Clapperboard, Palette, ArrowUpRight, ArrowUp } from 'lucide-react';
 
 interface FooterProps {
   currentView: SPAView;
@@ -98,6 +98,15 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button 
+                  onClick={() => handleNav('premium')}
+                  className={`w-full text-left py-0.5 hover:text-white transition-colors flex items-center gap-1.5 ${currentView === 'premium' ? 'text-[#D4FF33] font-semibold' : 'text-slate-400'}`}
+                >
+                  <Crown className="w-3 h-3 text-[#D4FF33]/85 shrink-0" />
+                  <span>Premium Fonts</span>
+                </button>
+              </li>
+              <li>
+                <button 
                   onClick={() => handleNav('favorites')}
                   className={`w-full text-left py-0.5 hover:text-white transition-colors flex items-center gap-1.5 ${currentView === 'favorites' ? 'text-red-400 font-semibold' : 'text-slate-400'}`}
                 >
@@ -112,6 +121,15 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   <Clapperboard className="w-3 h-3 text-red-400/80 shrink-0" />
                   <span>AE Text Animations</span>
+                </button>
+              </li>
+              <li>
+                <button 
+                  onClick={() => handleNav('colors')}
+                  className={`w-full text-left py-0.5 hover:text-white transition-colors flex items-center gap-1.5 ${currentView === 'colors' ? 'text-red-400 font-semibold' : 'text-slate-400'}`}
+                >
+                  <Palette className="w-3 h-3 text-red-400/80 shrink-0" />
+                  <span>Color Palettes</span>
                 </button>
               </li>
             </ul>

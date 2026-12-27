@@ -40,7 +40,7 @@ export const TopWriteArea: React.FC<TopWriteAreaProps> = ({ settings, onChange }
 
   const resetSettings = () => {
     onChange({
-      text: "Avengers",
+      text: "FontMotion",
       size: 48,
       letterSpacing: 0,
       lineHeight: 1.2,

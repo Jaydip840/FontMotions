@@ -121,7 +121,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(prev => !prev)}
-        className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/95 hover:bg-slate-900 border border-slate-700/60 hover:border-slate-600 text-xs font-mono text-slate-200 transition-colors duration-150 active:scale-[0.99] select-none shadow-sm cursor-pointer"
+        className="w-full min-h-[42px] sm:min-h-[40px] flex items-center justify-between gap-2 px-3.5 py-2.5 sm:py-2 rounded-xl bg-slate-950/95 hover:bg-slate-900 border border-slate-700/60 hover:border-slate-600 text-xs font-mono text-slate-200 transition-colors duration-150 active:scale-[0.99] select-none shadow-sm cursor-pointer"
       >
         <div className="flex items-center gap-2 truncate">
           {selectedOption?.icon && (

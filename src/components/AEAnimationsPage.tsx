@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef, startTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -15,11 +15,10 @@ import {
   Code2,
   Play,
   Pause,
-  Clock,
-  Film,
   Zap,
   Box,
   Layers,
+  ArrowUpRight,
 } from 'lucide-react';
 import { CardPreview } from './CardPreview';
 import {
@@ -29,12 +28,14 @@ import {
   AEAnimationCategory,
   AEDifficulty,
 } from '../data/aeAnimations';
-import { FontItem } from '../types/font';
+import { FontItem, AEDimensionFilter } from '../types/font';
 import { loadFontFace, loadFontFaceAsync } from '../utils/fontLoader';
 import { CustomDropdown, DropdownOption } from './CustomDropdown';
 
 interface AEAnimationsPageProps {
   fonts: FontItem[];
+  dimensionFilter: AEDimensionFilter;
+  onDimensionFilterChange: (dim: AEDimensionFilter) => void;
 }
 
 const PREVIEW_TEXT = 'ANIMATION';
@@ -1054,13 +1055,13 @@ const AETextPreview: React.FC<AETextPreviewProps> = React.memo(({
                   isPaused
                     ? { opacity: 1, x: 0, y: 0, rotateX: 0, rotateY: 0 }
                     : {
-                        opacity: [0, 1, 1, 0],
-                        x: [scatterX, 0, 0, -scatterX * 0.5],
-                        y: [scatterY, 0, 0, -scatterY * 0.5],
-                        rotateX: [scatterRotX, 0, 0, 35],
-                        rotateY: [scatterRotY, 0, 0, -35],
-                        scale: [1.55, 1, 1, 0.85],
-                      }
+                      opacity: [0, 1, 1, 0],
+                      x: [scatterX, 0, 0, -scatterX * 0.5],
+                      y: [scatterY, 0, 0, -scatterY * 0.5],
+                      rotateX: [scatterRotX, 0, 0, 35],
+                      rotateY: [scatterRotY, 0, 0, -35],
+                      scale: [1.55, 1, 1, 0.85],
+                    }
                 }
                 transition={{
                   duration: effectiveDuration * 1.45,
@@ -2470,128 +2471,121 @@ const AEAnimationCard: React.FC<AEAnimationCardProps> = React.memo(({
   const isCardAnim = item.category === 'Cards & UI';
   const shouldPause = globalPaused || !inView;
 
+  const sectionDot = isCounter
+    ? 'bg-emerald-400'
+    : isCardAnim
+      ? 'bg-sky-400'
+      : 'bg-red-500';
+
+  const sectionHoverRing = isCounter
+    ? 'hover:border-emerald-500/35'
+    : isCardAnim
+      ? 'hover:border-sky-500/35'
+      : 'hover:border-white/25';
+
+  const categoryLabel = is3D
+    ? '3D'
+    : isCounter
+      ? 'Counter'
+      : isCardAnim
+        ? 'Card UI'
+        : item.category;
+
+  const stageHeight = is3D ? 'h-[178px]' : isCardAnim ? 'h-[172px]' : 'h-[156px]';
+
   return (
     <div
       ref={cardRef}
       onClick={() => onSelect(item)}
-      style={{ contain: 'layout style paint', contentVisibility: 'auto', containIntrinsicSize: is3D ? '320px' : '290px' }}
-      className={`rounded-2xl border shadow-xl overflow-hidden flex flex-col justify-between group cursor-pointer transition-colors duration-200 ${
-        is3D
-          ? 'border-red-500/30 hover:border-red-500/70 bg-slate-950/95 hover:bg-slate-900/95'
-          : isCounter
-          ? 'border-emerald-500/30 hover:border-emerald-500/70 bg-slate-950/95 hover:bg-slate-900/95'
-          : isCardAnim
-          ? 'border-sky-500/30 hover:border-sky-500/70 bg-slate-950/95 hover:bg-slate-900/95'
-          : 'border-slate-700/50 hover:border-red-500/50 bg-slate-950/95 hover:bg-slate-900/95'
-      }`}
+      style={{
+        contain: 'layout style paint',
+        contentVisibility: 'auto',
+        containIntrinsicSize: is3D ? '266px' : isCardAnim ? '260px' : '244px',
+      }}
+      className={`group relative rounded-2xl border border-slate-800/90 bg-slate-950/95 hover:bg-slate-900/95 p-2.5 flex flex-col gap-3 cursor-pointer transition-[border-color,background-color,transform] duration-200 ${sectionHoverRing}`}
     >
-      {/* Card Header */}
-      <div className="p-3.5 pb-2.5 flex items-start justify-between gap-2 border-b border-slate-800/70">
-        <div className="min-w-0">
-          <h3 className={`text-sm font-bold text-white font-mono transition-colors truncate ${isCounter ? 'group-hover:text-emerald-400' : isCardAnim ? 'group-hover:text-sky-400' : 'group-hover:text-red-400'}`}>
+      {/* Recessed Studio Viewport Stage — Preview is the Hero */}
+      <div
+        className={`relative w-full ${stageHeight} rounded-xl bg-slate-950 border border-slate-800/70 flex items-center justify-center overflow-hidden px-3`}
+        style={{
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px)',
+          backgroundSize: '16px 16px',
+        }}
+      >
+        {/* Subtle Corner Vignette for Clean Depth */}
+        <div
+          aria-hidden
+          className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,_transparent_42%,_rgba(2,6,23,0.82)_100%)]"
+        />
+
+        {/* Quiet Micro-Tags (Top Corners Only — Zero Clutter) */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2 pointer-events-none">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-black/70 border border-white/[0.08] text-[10px] font-medium text-slate-300 tracking-wide">
+            <span className={`w-1.5 h-1.5 rounded-full ${sectionDot}`} />
+            {categoryLabel}
+          </span>
+
+          {item.expression && (
+            <span
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-black/70 border border-white/[0.08] text-[9px] font-mono font-semibold text-slate-300 uppercase tracking-wider"
+              title="Includes AE Expression"
+            >
+              <Code2 className="w-2.5 h-2.5 text-slate-400" />
+              <span>Expr</span>
+            </span>
+          )}
+        </div>
+
+        {/* Live Preview */}
+        <div className="relative z-10 w-full flex items-center justify-center">
+          <AETextPreview
+            animation={item}
+            fontFamily={fontFamily}
+            fontSize={fontSize}
+            speed={speed}
+            isPaused={shouldPause}
+            replaySeed={replaySeed}
+          />
+        </div>
+      </div>
+
+      {/* Minimalist Gallery Footer — Clean 2-Line Typography */}
+      <div className="px-1.5 pb-1 flex items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[13.5px] font-semibold text-slate-100 group-hover:text-white tracking-tight truncate transition-colors">
             {item.name}
           </h3>
-          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            {is3D ? (
-              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-red-600/20 text-red-300 border border-red-500/35 inline-flex items-center gap-1">
-                <Box className="w-2.5 h-2.5" />
-                <span>3D Extruded</span>
-              </span>
-            ) : isCounter ? (
-              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/35">
-                Counter
-              </span>
-            ) : isCardAnim ? (
-              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-bold bg-sky-600/20 text-sky-300 border border-sky-500/35 inline-flex items-center gap-1">
-                <Layers className="w-2.5 h-2.5" />
-                <span>Card UI</span>
-              </span>
-            ) : (
-              <span className="px-2 py-0.5 rounded-md text-[9px] font-mono font-semibold bg-slate-900 text-slate-300 border border-slate-800">
-                {item.category}
-              </span>
-            )}
-            <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold border ${DIFFICULTY_STYLES[item.difficulty]}`}>
-              {item.difficulty}
-            </span>
+          <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500 font-mono truncate">
+            <span>{item.difficulty}</span>
+            <span className="text-slate-700">·</span>
+            <span>{item.durationSec}s</span>
+            <span className="text-slate-700">·</span>
+            <span>{item.fps}fps</span>
           </div>
         </div>
-        {item.expression && (
-          <span
-            className={`px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold border shrink-0 flex items-center gap-1 ${
-              isCounter
-                ? 'bg-emerald-600/15 text-emerald-300 border-emerald-500/35'
-                : isCardAnim
-                ? 'bg-sky-600/15 text-sky-300 border-sky-500/35'
-                : 'bg-red-600/15 text-red-300 border-red-500/30'
-            }`}
-            title="Includes AE Expression"
-          >
-            <Code2 className="w-3 h-3" />
-            <span>Expr</span>
-          </span>
-        )}
-      </div>
 
-      {/* Live Preview Canvas (Only animates when in viewport!) */}
-      <div
-        className={`px-4 py-7 flex items-center justify-center overflow-hidden relative ${
-          is3D
-            ? 'min-h-[168px] bg-[radial-gradient(ellipse_at_center,_rgba(239,68,68,0.16)_0%,_rgba(2,6,23,0.96)_76%)]'
-            : isCounter
-            ? 'min-h-[144px] bg-[radial-gradient(ellipse_at_center,_rgba(16,185,129,0.12)_0%,_rgba(2,6,23,0.96)_76%)]'
-            : isCardAnim
-            ? 'min-h-[160px] bg-[radial-gradient(ellipse_at_center,_rgba(14,165,233,0.13)_0%,_rgba(2,6,23,0.96)_76%)]'
-            : 'min-h-[140px] bg-[radial-gradient(ellipse_at_center,_rgba(239,68,68,0.08)_0%,_rgba(2,6,23,0.92)_75%)]'
-        }`}
-      >
-        <AETextPreview
-          animation={item}
-          fontFamily={fontFamily}
-          fontSize={fontSize}
-          speed={speed}
-          isPaused={shouldPause}
-          replaySeed={replaySeed}
-        />
-      </div>
-
-      {/* Footer Description & CTA */}
-      <div className="p-3.5 pt-3 border-t border-slate-800/70 space-y-2.5 bg-slate-950/60">
-        <p className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
-          {item.description}
-        </p>
-
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-slate-400">
-            <span className="inline-flex items-center gap-1">
-              <Clock className="w-3 h-3 text-slate-500" />
-              {item.durationSec}s
-            </span>
-            <span>•</span>
-            <span className="inline-flex items-center gap-1">
-              <Film className="w-3 h-3 text-slate-500" />
-              {item.fps}fps
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelect(item);
-            }}
-            className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold flex items-center gap-1.5 transition-transform active:scale-95 shadow-md shadow-red-600/20 cursor-pointer"
-          >
-            <BookOpen className="w-3 h-3" />
-            <span>How to Make</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelect(item);
+          }}
+          aria-label={`Open ${item.name} guide`}
+          title="View After Effects Guide"
+          className="w-9 h-9 sm:w-8 sm:h-8 rounded-full border border-white/[0.1] bg-white/[0.03] text-slate-400 group-hover:bg-white group-hover:border-white group-hover:text-slate-950 flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
+        >
+          <ArrowUpRight className="w-4 h-4 sm:w-3.5 sm:h-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]" />
+        </button>
       </div>
     </div>
   );
 });
 
-export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => {
+export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({
+  fonts,
+  dimensionFilter,
+  onDimensionFilterChange,
+}) => {
   // Default locked font: Poppins Black
   const poppinsBlackFont = useMemo(
     () =>
@@ -2604,16 +2598,40 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
 
   const [loadedFontFamily, setLoadedFontFamily] = useState<string>('');
   const speed = 1;
-  const [dimensionFilter, setDimensionFilter] = useState<'all' | '2d' | '3d' | 'counters' | 'cards'>('all');
+  const setDimensionFilter = onDimensionFilterChange;
   const [selectedCategory, setSelectedCategory] = useState<'All' | AEAnimationCategory>('All');
+
+  // Keep local category dropdown in sync when Header AE dropdown switches section
+  useEffect(() => {
+    setSelectedCategory('All');
+  }, [dimensionFilter]);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [replaySeed, setReplaySeed] = useState<number>(1);
+  const replaySeed = 1;
   const [activeTutorial, setActiveTutorial] = useState<AEAnimationItem | null>(null);
   const [modalPaused, setModalPaused] = useState<boolean>(false);
   const [modalReplaySeed, setModalReplaySeed] = useState<number>(1);
   const [copiedExpr, setCopiedExpr] = useState<boolean>(false);
+  const [contentReady, setContentReady] = useState<boolean>(false);
 
   const previewSize = 30;
+
+  // Defer heavy 150-card grid mount until after the 0.4s hero animation completes (zero stutter)
+  useEffect(() => {
+    let cancelled = false;
+    let timer = 0;
+    const raf = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        if (!cancelled) {
+          startTransition(() => setContentReady(true));
+        }
+      }, 420);
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(raf);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     if (!poppinsBlackFont) return;
@@ -2624,8 +2642,6 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
       loadFontFaceAsync(poppinsBlackFont).then((readyFam) => {
         if (!cancelled) {
           setLoadedFontFamily(readyFam);
-          setReplaySeed((n) => n + 1);
-          setModalReplaySeed((n) => n + 1);
         }
       });
     } catch {
@@ -2658,26 +2674,6 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeTutorial]);
-
-  const animations2DCount = useMemo(
-    () =>
-      AE_ANIMATIONS.filter(
-        (a) => a.category !== '3D & Flip' && a.category !== 'Counters & Numbers' && a.category !== 'Cards & UI'
-      ).length,
-    []
-  );
-  const animations3DCount = useMemo(
-    () => AE_ANIMATIONS.filter((a) => a.category === '3D & Flip').length,
-    []
-  );
-  const animationsCounterCount = useMemo(
-    () => AE_ANIMATIONS.filter((a) => a.category === 'Counters & Numbers').length,
-    []
-  );
-  const animationsCardsCount = useMemo(
-    () => AE_ANIMATIONS.filter((a) => a.category === 'Cards & UI').length,
-    []
-  );
 
   const filteredAnimations = useMemo(() => {
     return AE_ANIMATIONS.filter((item) => {
@@ -2761,196 +2757,113 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
   );
 
   return (
-    <div className="w-full px-4 sm:px-6 lg:px-[2cm] py-6 sm:py-8 space-y-6 relative z-10">
-      {/* Page Hero Banner */}
-      <div className="rounded-3xl p-5 sm:p-7 border border-slate-700/60 bg-slate-950/95 shadow-2xl relative overflow-hidden">
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/15 border border-red-500/30 text-red-300 text-[11px] font-mono font-bold">
-              <Clapperboard className="w-3.5 h-3.5" />
-              <span>AFTER EFFECTS TEXT ANIMATION LAB</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight text-white">
-              {AE_ANIMATIONS.length} Live 2D, 3D, Counter &amp; Card Animations
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Preview <strong className="text-white">{animations2DCount} 2D</strong>, <strong className="text-red-400">{animations3DCount} solid 3D</strong>, <strong className="text-emerald-400">{animationsCounterCount} counter</strong> &amp; <strong className="text-sky-400">{animationsCardsCount} UI card</strong> After Effects animations live. Click any card for exact AE settings, detailed English guides, and copyable expressions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 shrink-0">
-            <div className="px-3 py-2.5 rounded-2xl bg-slate-900/70 border border-slate-800 text-center">
-              <div className="text-xl font-black font-mono text-white">{animations2DCount}</div>
-              <div className="text-[10px] font-mono text-slate-400 uppercase">2D</div>
-            </div>
-            <div className="px-3 py-2.5 rounded-2xl bg-red-600/10 border border-red-500/30 text-center">
-              <div className="text-xl font-black font-mono text-red-400">{animations3DCount}</div>
-              <div className="text-[10px] font-mono text-red-300 uppercase">3D Solid</div>
-            </div>
-            <div className="px-3 py-2.5 rounded-2xl bg-emerald-600/10 border border-emerald-500/30 text-center">
-              <div className="text-xl font-black font-mono text-emerald-400">{animationsCounterCount}</div>
-              <div className="text-[10px] font-mono text-emerald-300 uppercase">Counters</div>
-            </div>
-            <div className="px-3 py-2.5 rounded-2xl bg-sky-600/10 border border-sky-500/30 text-center">
-              <div className="text-xl font-black font-mono text-sky-400">{animationsCardsCount}</div>
-              <div className="text-[10px] font-mono text-sky-300 uppercase">Cards</div>
-            </div>
-            <div className="px-3 py-2.5 rounded-2xl bg-slate-900/70 border border-slate-800 text-center col-span-2 sm:col-span-1">
-              <div className="text-xl font-black font-mono text-amber-400">
-                {AE_ANIMATIONS.filter((a) => a.expression).length}
-              </div>
-              <div className="text-[10px] font-mono text-slate-400 uppercase">Expr</div>
-            </div>
-          </div>
+    <div className="w-full px-4 sm:px-6 lg:px-[2cm] py-8 sm:py-12 space-y-8 sm:space-y-10">
+      {/* 1. HERO SECTION (Matching FAQ Page) */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+        className="text-center space-y-3 max-w-2xl mx-auto"
+      >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/40 border border-red-500/30 text-xs font-mono font-bold text-red-300 uppercase tracking-widest shadow-sm">
+          <Clapperboard className="w-3.5 h-3.5 text-red-400" />
+          <span>After Effects Lab</span>
         </div>
-      </div>
 
-      {/* Controls Bar (Locked to "ANIMATION" & "Poppins Black" — No Edit Controls) */}
-      <div className="rounded-2xl p-4 border border-slate-700/50 bg-slate-950/95 shadow-xl space-y-3.5 relative z-30">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          {/* Section Switcher: All / 2D / 3D / Counters / Cards */}
-          <div className="grid grid-cols-5 gap-1 p-0.5 rounded-xl bg-slate-950/60 border border-slate-700/50 h-10 w-full md:w-[500px] shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setDimensionFilter('all');
-                setSelectedCategory('All');
-              }}
-              className={`rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer ${
-                dimensionFilter === 'all' ? 'bg-red-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              All ({AE_ANIMATIONS.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDimensionFilter('2d');
-                if (
-                  selectedCategory === '3D & Flip' ||
-                  selectedCategory === 'Counters & Numbers' ||
-                  selectedCategory === 'Cards & UI'
-                ) {
-                  setSelectedCategory('All');
-                }
-              }}
-              className={`rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer ${
-                dimensionFilter === '2d' ? 'bg-red-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              2D ({animations2DCount})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDimensionFilter('3d');
-                setSelectedCategory('All');
-              }}
-              className={`rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                dimensionFilter === '3d' ? 'bg-red-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Box className="w-3 h-3 hidden sm:inline" />
-              <span>3D ({animations3DCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDimensionFilter('counters');
-                setSelectedCategory('All');
-              }}
-              className={`rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center justify-center ${
-                dimensionFilter === 'counters' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <span className="hidden sm:inline">Counters&nbsp;</span>
-              <span className="sm:hidden">Cnt&nbsp;</span>
-              <span>({animationsCounterCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDimensionFilter('cards');
-                setSelectedCategory('All');
-              }}
-              className={`rounded-lg text-[10px] sm:text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center justify-center gap-1 ${
-                dimensionFilter === 'cards' ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Layers className="w-3 h-3 hidden sm:inline" />
-              <span>Cards ({animationsCardsCount})</span>
-            </button>
-          </div>
+        <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl font-black tracking-wide uppercase text-white leading-tight font-sans">
+          AE <span className="bg-gradient-to-r from-white via-red-300 to-red-500 bg-clip-text text-transparent">ANIMATIONS</span>
+        </h1>
 
-          {/* Category Dropdown & Search */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 flex-1 md:justify-end">
-            <CustomDropdown
-              options={categoryOptions}
-              value={selectedCategory}
-              onChange={(val) => {
-                const cat = val as 'All' | AEAnimationCategory;
-                setSelectedCategory(cat);
-                if (cat === '3D & Flip') setDimensionFilter('3d');
-                else if (cat === 'Counters & Numbers') setDimensionFilter('counters');
-                else if (cat === 'Cards & UI') setDimensionFilter('cards');
-                else if (cat !== 'All') setDimensionFilter('2d');
-                else setDimensionFilter('all');
-              }}
-              labelPrefix="Category:"
-              className="w-full sm:w-64 shrink-0"
-              searchable={false}
-              itemLabel="categories"
+        <p className="text-xs sm:text-sm text-slate-300 font-sans leading-relaxed max-w-xl mx-auto">
+          Preview {AE_ANIMATIONS.length} live 2D, solid 3D, counter &amp; UI card After Effects animations with exact settings, detailed English guides, and copyable expressions.
+        </p>
+      </motion.div>
+
+      {/* Controls Toolbar — Clean Search + All Categories Dropdown Only (Section switcher lives in Header AE dropdown) */}
+      <div className="rounded-2xl p-3 sm:p-3.5 border border-slate-800/90 bg-[#080c16] shadow-2xl relative z-30">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <CustomDropdown
+            options={categoryOptions}
+            value={selectedCategory}
+            onChange={(val) => {
+              const cat = val as 'All' | AEAnimationCategory;
+              setSelectedCategory(cat);
+              if (cat === '3D & Flip') setDimensionFilter('3d');
+              else if (cat === 'Counters & Numbers') setDimensionFilter('counters');
+              else if (cat === 'Cards & UI') setDimensionFilter('cards');
+              else if (cat !== 'All') setDimensionFilter('2d');
+              else setDimensionFilter('all');
+            }}
+            labelPrefix="Category:"
+            className="w-full sm:w-72 shrink-0"
+            searchable={false}
+            itemLabel="categories"
+          />
+
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search animations..."
+              className="w-full h-[42px] sm:h-10 pl-10 pr-9 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 focus:border-red-500/70 text-sm sm:text-xs text-white placeholder-slate-500 focus:outline-none transition-colors"
             />
-
-            <div className="relative flex-1 min-w-[160px] sm:max-w-xs">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search animation..."
-                className="w-full h-10 pl-8 pr-7 rounded-xl bg-slate-950/60 border border-slate-700/60 focus:border-red-500/70 text-xs text-white placeholder-slate-500 focus:outline-none"
-              />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
-          </div>
         </div>
       </div>
 
-      {/* Animations Live Sections (Solid 3D & 2D) */}
-      {filteredAnimations.length > 0 ? (
-        <div className="space-y-10">
+      {/* Animations Live Sections */}
+      {!contentReady ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          {Array.from({ length: 8 }).map((_, idx) => (
+            <div
+              key={idx}
+              className="rounded-2xl border border-slate-800/70 bg-slate-950/70 p-2.5 space-y-3"
+            >
+              <div className="h-[168px] rounded-xl bg-slate-900/60" />
+              <div className="px-1.5 pb-1 space-y-2">
+                <div className="h-3.5 w-2/3 rounded bg-slate-800/70" />
+                <div className="h-2.5 w-1/2 rounded bg-slate-800/50" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : filteredAnimations.length > 0 ? (
+        <div className="space-y-12 sm:space-y-14">
           {/* Dedicated 3D Extruded Text Animations Section */}
           {filtered3D.length > 0 && (
-            <section id="ae-3d-section" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-red-500/30">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-red-600/20 border border-red-500/40 text-red-400 flex items-center justify-center shadow-md shadow-red-600/15">
-                    <Box className="w-4.5 h-4.5" />
+            <section id="ae-3d-section" className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3 pb-3.5 border-b border-slate-800/90">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                    <Box className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-black text-white font-mono flex items-center gap-2">
+                    <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2.5">
                       <span>3D Text Animations</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-600/20 text-red-300 border border-red-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-red-500/15 text-red-300 border border-red-500/30">
                         {filtered3D.length}
                       </span>
                     </h2>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Solid multi-layer 3D extruded text — Cinema 4D, Element 3D, Camera Orbit &amp; Metallic Bevel presets
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {filtered3D.map((item) => renderCard(item, true))}
               </div>
             </section>
@@ -2958,27 +2871,27 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
 
           {/* 2D Text Animations Section */}
           {filtered2D.length > 0 && (
-            <section id="ae-2d-section" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 text-red-400 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4" />
+            <section id="ae-2d-section" className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3 pb-3.5 border-b border-slate-800/90">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700/80 text-red-400 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4.5 h-4.5" />
                   </div>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-black text-white font-mono flex items-center gap-2">
+                    <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2.5">
                       <span>2D Text Animations</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-700">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-900 text-slate-300 border border-slate-700">
                         {filtered2D.length}
                       </span>
                     </h2>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-xs text-slate-400 mt-0.5">
                       Kinetic, Typewriter, Glitch RGB, VHS, Glow Neon, Bounce, Echo &amp; Cinematic presets
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {filtered2D.map((item) => renderCard(item, false))}
               </div>
             </section>
@@ -2986,27 +2899,27 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
 
           {/* Dedicated Counters & Numbers Animations Section */}
           {filteredCounters.length > 0 && (
-            <section id="ae-counters-section" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-500/30">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shadow-md shadow-emerald-600/15 font-mono font-black text-xs">
+            <section id="ae-counters-section" className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3 pb-3.5 border-b border-slate-800/90">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 font-mono font-black text-xs">
                     01
                   </div>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-black text-white font-mono flex items-center gap-2">
-                      <span>Counters &amp; Numbers Animations</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30">
+                    <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2.5">
+                      <span>Counters &amp; Numbers</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         {filteredCounters.length}
                       </span>
                     </h2>
-                    <p className="text-[11px] text-slate-400">
-                      Every type of After Effects counter — Comma, USD, INR ₹, K/M/B, Stopwatch, Countdown, Timecode, Odometer &amp; Progress Bar (All with AE Expressions)
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Comma, USD, INR ₹, K/M/B, Stopwatch, Countdown, Timecode, Odometer &amp; Progress Bar presets with AE Expressions
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {filteredCounters.map((item) => renderCard(item, false))}
               </div>
             </section>
@@ -3014,37 +2927,39 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
 
           {/* Dedicated Cards & UI Animations Section */}
           {filteredCards.length > 0 && (
-            <section id="ae-cards-section" className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-sky-500/30">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-sky-600/20 border border-sky-500/40 text-sky-400 flex items-center justify-center shadow-md shadow-sky-600/15">
-                    <Layers className="w-4.5 h-4.5" />
+            <section id="ae-cards-section" className="space-y-5">
+              <div className="flex flex-wrap items-end justify-between gap-3 pb-3.5 border-b border-slate-800/90">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                    <Layers className="w-5 h-5" />
                   </div>
                   <div>
-                    <h2 className="text-lg sm:text-xl font-black text-white font-mono flex items-center gap-2">
+                    <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2.5">
                       <span>Card &amp; UI Animations</span>
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-600/20 text-sky-300 border border-sky-500/30">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
                         {filteredCards.length}
                       </span>
                     </h2>
-                    <p className="text-[11px] text-slate-400">
-                      All types of After Effects card animations — Slide Up, 3D Flip, Deck Fan, Carousel, Glassmorphism, Bento Grid, Neon Border Trace, Accordion, Toast, Pricing &amp; Charts
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Slide Up, 3D Flip, Deck Fan, Scroll Carousel, Glassmorphism, Bento Grid, Neon Border Trace, Pricing &amp; Charts
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {filteredCards.map((item) => renderCard(item, false))}
               </div>
             </section>
           )}
         </div>
       ) : (
-        <div className="text-center py-16 rounded-3xl bg-slate-900/50 border border-slate-800">
-          <Sparkles className="w-8 h-8 text-red-400 mx-auto mb-3" />
+        <div className="text-center py-16 px-4 rounded-3xl bg-[#080c16] border border-slate-800/90 shadow-xl">
+          <div className="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/25 flex items-center justify-center mx-auto mb-3.5">
+            <Sparkles className="w-5 h-5 text-red-400" />
+          </div>
           <h3 className="text-lg font-bold text-white mb-1">No animations matched</h3>
-          <p className="text-xs text-slate-400 mb-4">Try clearing your search or choosing another category.</p>
+          <p className="text-xs text-slate-400 mb-5">Try clearing your search or choosing another category.</p>
           <button
             type="button"
             onClick={() => {
@@ -3052,7 +2967,7 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
               setSelectedCategory('All');
               setSearchQuery('');
             }}
-            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold"
+            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Reset Filters
           </button>
@@ -3063,183 +2978,233 @@ export const AEAnimationsPage: React.FC<AEAnimationsPageProps> = ({ fonts }) => 
       {typeof document !== 'undefined' &&
         createPortal(
           <AnimatePresence>
-            {activeTutorial && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                onClick={() => setActiveTutorial(null)}
-                className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-slate-950/95"
-              >
+            {activeTutorial && (() => {
+              const isModalCounter = activeTutorial.category === 'Counters & Numbers';
+              const isModalCard = activeTutorial.category === 'Cards & UI';
+              const modalTopLine = isModalCounter
+                ? 'from-emerald-500 via-teal-400 to-transparent'
+                : isModalCard
+                  ? 'from-sky-500 via-cyan-400 to-transparent'
+                  : 'from-red-600 via-rose-400 to-transparent';
+              const modalAccentText = isModalCounter
+                ? 'text-emerald-400'
+                : isModalCard
+                  ? 'text-sky-400'
+                  : 'text-red-400';
+              const modalStepBadge = isModalCounter
+                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+                : isModalCard
+                  ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
+                  : 'bg-red-500/15 border-red-500/35 text-red-300';
+              const modalReplayBtn = isModalCounter
+                ? 'bg-emerald-600 hover:bg-emerald-500'
+                : isModalCard
+                  ? 'bg-sky-600 hover:bg-sky-500'
+                  : 'bg-red-600 hover:bg-red-500';
+
+              return (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.96, y: 14 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.96, y: 14 }}
-                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-3xl border border-slate-700/70 bg-slate-950 shadow-2xl relative"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  onClick={() => setActiveTutorial(null)}
+                  className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/80"
                 >
-                  {/* Modal Top Bar */}
-                  <div className="sticky top-0 z-20 p-4 sm:p-5 border-b border-slate-800 bg-slate-950 flex items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg sm:text-xl font-black text-white font-mono">
-                          {activeTutorial.name}
-                        </h2>
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${DIFFICULTY_STYLES[activeTutorial.difficulty]}`}>
-                          {activeTutorial.difficulty}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-900 text-slate-300 border border-slate-800">
-                          {activeTutorial.category}
-                        </span>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96, y: 14 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96, y: 14 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain rounded-3xl border border-slate-700/70 bg-[#080c16] shadow-[0_25px_70px_rgba(0,0,0,0.9)] relative"
+                  >
+                    {/* Top 2px Category Accent Line */}
+                    <div
+                      aria-hidden
+                      className={`sticky top-0 z-30 h-[2px] w-full bg-gradient-to-r pointer-events-none ${modalTopLine}`}
+                    />
+
+                    {/* Modal Header */}
+                    <div className="sticky top-[2px] z-20 px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-800/90 bg-[#080c16] flex items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                            {activeTutorial.name}
+                          </h2>
+                          <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${DIFFICULTY_STYLES[activeTutorial.difficulty]}`}>
+                            {activeTutorial.difficulty}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-900 text-slate-300 border border-slate-800">
+                            {activeTutorial.category}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-[13px] text-slate-400 leading-relaxed">
+                          {activeTutorial.description}
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-400">{activeTutorial.description}</p>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveTutorial(null)}
+                        className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                        aria-label="Close Tutorial"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveTutorial(null)}
-                      className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-red-500/40 shrink-0 cursor-pointer"
-                      aria-label="Close Tutorial"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="p-4 sm:p-6 space-y-6">
-                    {/* Large Live Player */}
-                    <div className="rounded-2xl border border-slate-800 overflow-hidden bg-[radial-gradient(ellipse_at_center,_rgba(239,68,68,0.14)_0%,_rgba(2,6,23,0.98)_75%)]">
-                      <div className="min-h-[190px] sm:min-h-[230px] px-5 py-10 flex items-center justify-center overflow-hidden">
-                        <AETextPreview
-                          animation={activeTutorial}
-                          fontFamily={loadedFontFamily}
-                          fontSize={previewSize}
-                          speed={speed}
-                          isPaused={modalPaused}
-                          replaySeed={modalReplaySeed}
-                          large
-                        />
-                      </div>
-                      <div className="px-4 py-2.5 border-t border-slate-800/80 bg-slate-950/70 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setModalPaused((p) => !p)}
-                            className="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white flex items-center gap-1.5 cursor-pointer"
-                          >
-                            {modalPaused ? <Play className="w-3 h-3 text-emerald-400" /> : <Pause className="w-3 h-3 text-amber-400" />}
-                            <span>{modalPaused ? 'Play' : 'Pause'}</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setModalPaused(false);
-                              setModalReplaySeed((n) => n + 1);
-                            }}
-                            className="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <RotateCcw className="w-3 h-3" />
-                            <span>Replay</span>
-                          </button>
-                        </div>
-                        <div className="flex items-center gap-3 text-slate-400">
-                          {activeTutorial.category === 'Cards & UI' ? (
-                            <span>Build: <strong className="text-sky-300">AE Shape &amp; UI Card</strong></span>
-                          ) : (
-                            <span>Font: <strong className="text-white">Poppins Black</strong></span>
-                          )}
-                          <span>Speed: <strong className="text-red-400">{speed}x</strong></span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Exact AE Settings Table */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-sm font-bold text-white font-mono">
-                        <Sliders className="w-4 h-4 text-red-400" />
-                        <span>After Effects Settings</span>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {activeTutorial.settings.map((s) => (
+                    <div className="p-5 sm:p-7 space-y-7">
+                      {/* Live Player Stage */}
+                      <div className="rounded-2xl border border-white/[0.08] overflow-hidden bg-[#05070c]">
+                        <div
+                          className="relative min-h-[210px] sm:min-h-[250px] px-5 py-10 flex items-center justify-center overflow-hidden"
+                          style={{
+                            backgroundImage: 'radial-gradient(rgba(255,255,255,0.065) 1px, transparent 1px)',
+                            backgroundSize: '18px 18px',
+                          }}
+                        >
                           <div
-                            key={s.label}
-                            className="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-3"
-                          >
-                            <span className="text-[11px] font-mono text-slate-400">{s.label}</span>
-                            <span className="text-xs font-mono font-bold text-white text-right">{s.value}</span>
+                            aria-hidden
+                            className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_center,_transparent_45%,_rgba(5,7,12,0.85)_100%)]"
+                          />
+                          <div className="relative z-10 w-full flex items-center justify-center">
+                            <AETextPreview
+                              animation={activeTutorial}
+                              fontFamily={loadedFontFamily}
+                              fontSize={previewSize}
+                              speed={speed}
+                              isPaused={modalPaused}
+                              replaySeed={modalReplaySeed}
+                              large
+                            />
                           </div>
-                        ))}
+                        </div>
+                        <div className="px-4 py-3 border-t border-slate-800/80 bg-[#0b101d] flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setModalPaused((p) => !p)}
+                              className="h-10 sm:h-9 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                            >
+                              {modalPaused ? <Play className="w-3.5 h-3.5 text-emerald-400" /> : <Pause className="w-3.5 h-3.5 text-amber-400" />}
+                              <span>{modalPaused ? 'Play' : 'Pause'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setModalPaused(false);
+                                setModalReplaySeed((n) => n + 1);
+                              }}
+                              className={`h-10 sm:h-9 px-3.5 rounded-xl text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${modalReplayBtn}`}
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Replay</span>
+                            </button>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                            {isModalCard ? (
+                              <span>Build: <strong className="text-sky-300">AE Shape &amp; UI Card</strong></span>
+                            ) : (
+                              <span>Font: <strong className="text-white">Poppins Black</strong></span>
+                            )}
+                            <span className="text-slate-700">•</span>
+                            <span><strong className="text-slate-200">{activeTutorial.durationSec}s</strong></span>
+                            <span className="text-slate-700">•</span>
+                            <span><strong className="text-slate-200">{activeTutorial.fps}fps</strong></span>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Step-by-Step Guide */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-sm font-bold text-white font-mono">
-                        <BookOpen className="w-4 h-4 text-red-400" />
-                        <span>Step-by-Step: After Effects me kaise banaye</span>
+                      {/* Exact AE Settings Grid */}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2 text-sm font-bold text-white tracking-tight">
+                          <Sliders className={`w-4 h-4 ${modalAccentText}`} />
+                          <span>After Effects Settings</span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {activeTutorial.settings.map((s) => (
+                            <div
+                              key={s.label}
+                              className="p-3.5 rounded-2xl bg-slate-900/75 border border-slate-800/90 flex items-center justify-between gap-3"
+                            >
+                              <span className="text-[11px] font-mono text-slate-400">{s.label}</span>
+                              <span className="text-xs font-mono font-bold text-white text-right">{s.value}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                      <ol className="space-y-2.5">
-                        {activeTutorial.steps.map((step, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 text-xs sm:text-sm text-slate-200 leading-relaxed"
-                          >
-                            <span className="w-6 h-6 rounded-lg bg-red-600/20 border border-red-500/40 text-red-300 font-mono font-black text-xs flex items-center justify-center shrink-0 mt-0.5">
-                              {i + 1}
-                            </span>
-                            <span>{step}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    </div>
 
-                    {/* Copyable Expression Block */}
-                    {activeTutorial.expression && (
-                      <div className="space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-sm font-bold text-white font-mono">
+                      {/* Step-by-Step Guide */}
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-2 text-sm font-bold text-white tracking-tight">
+                          <BookOpen className={`w-4 h-4 ${modalAccentText}`} />
+                          <span>Step-by-Step Guide</span>
+                        </div>
+                        <ol className="space-y-2.5">
+                          {activeTutorial.steps.map((step, i) => (
+                            <li
+                              key={i}
+                              className="flex items-start gap-3.5 p-4 rounded-2xl bg-slate-900/60 border border-slate-800/80 text-xs sm:text-[13px] text-slate-200 leading-relaxed"
+                            >
+                              <span className={`w-6 h-6 rounded-lg border font-mono font-black text-xs flex items-center justify-center shrink-0 mt-0.5 ${modalStepBadge}`}>
+                                {i + 1}
+                              </span>
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+
+                      {/* Copyable Expression Block */}
+                      {activeTutorial.expression && (
+                        <div className="space-y-2.5">
+                          <div className="flex items-center gap-2 text-sm font-bold text-white tracking-tight">
                             <Zap className="w-4 h-4 text-amber-400" />
                             <span>AE Expression</span>
-                            <span className="text-[10px] px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400 font-normal">
-                              Apply to: {activeTutorial.expression.target}
-                            </span>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => handleCopyExpression(activeTutorial.expression!.code)}
-                            className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono font-bold text-white flex items-center gap-1.5 cursor-pointer"
-                          >
-                            {copiedExpr ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                                <span className="text-emerald-400">Copied!</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5 text-red-400" />
-                                <span>Copy Expression</span>
-                              </>
-                            )}
-                          </button>
+                          <div className="rounded-2xl bg-slate-950 border border-slate-800/90 overflow-hidden">
+                            <div className="px-4 py-2.5 border-b border-slate-800/80 bg-[#0b101d] flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-[11px] font-mono text-slate-400">
+                                Apply to: <strong className="text-slate-200">{activeTutorial.expression.target}</strong>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyExpression(activeTutorial.expression!.code)}
+                                className="h-9 sm:h-8 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-xs font-mono font-bold text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                {copiedExpr ? (
+                                  <>
+                                    <Check className="w-3.5 h-3.5 text-emerald-400" />
+                                    <span className="text-emerald-400">Copied!</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className={`w-3.5 h-3.5 ${modalAccentText}`} />
+                                    <span>Copy Expression</span>
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                            <pre className="p-4 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed allow-copy">
+                              <code className="allow-copy">{activeTutorial.expression.code}</code>
+                            </pre>
+                          </div>
                         </div>
-                        <pre className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 overflow-x-auto leading-relaxed">
-                          <code>{activeTutorial.expression.code}</code>
-                        </pre>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Pro Tip */}
-                    <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-3">
-                      <Lightbulb className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                      <div className="space-y-0.5">
-                        <div className="text-xs font-mono font-bold text-amber-300 uppercase">Editor Pro Tip</div>
-                        <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">{activeTutorial.proTip}</p>
+                      {/* Pro Tip */}
+                      <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+                        <Lightbulb className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5">
+                          <div className="text-[11px] font-mono font-bold text-amber-300 uppercase tracking-wider">Editor Pro Tip</div>
+                          <p className="text-xs sm:text-[13px] text-amber-100/90 leading-relaxed">{activeTutorial.proTip}</p>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 </motion.div>
-              </motion.div>
-            )}
+              );
+            })()}
           </AnimatePresence>,
           document.body
         )}

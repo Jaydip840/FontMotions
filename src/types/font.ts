@@ -25,7 +25,11 @@ export interface StudioSettings {
   glowEffect: boolean;
 }
 
-export type SPAView = 'catalog' | 'favorites' | 'animations' | 'about' | 'faq' | 'policy';
+export type SPAView = 'catalog' | 'premium' | 'favorites' | 'animations' | 'colors' | 'about' | 'faq' | 'policy';
+
+export type AEDimensionFilter = 'all' | '2d' | '3d' | 'counters' | 'cards';
+
+export type ColorsTabFilter = 'all' | 'combos' | 'solids';
 
 export interface FontPair {
   headingFont: FontItem;

@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import fontsCatalogData from './data/fontsCatalog.json';
-import { FontItem, StudioSettings, SPAView } from './types/font';
+import { FontItem, StudioSettings, SPAView, AEDimensionFilter, ColorsTabFilter } from './types/font';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { TopWriteArea } from './components/TopWriteArea';
+// import { TopWriteArea } from './components/TopWriteArea';
+import { PremiumLogoMarquee } from './components/PremiumLogoMarquee';
+import { PremiumFontsSection } from './components/PremiumFontsSection';
 import { CategoryFilter } from './components/CategoryFilter';
 import { FontCard } from './components/FontCard';
 import { FavoritesModal } from './components/FavoritesModal';
 import { GlyphModal } from './components/GlyphModal';
 import { AEAnimationsPage } from './components/AEAnimationsPage';
+import { ColorsPage } from './components/ColorsPage';
 import { AboutPage } from './components/AboutPage';
 import { FAQPage } from './components/FAQPage';
 import { PolicyPage } from './components/PolicyPage';
@@ -17,7 +20,7 @@ import { Footer } from './components/Footer';
 import { ScrollNavigationButtons } from './components/ScrollNavigationButtons';
 import { AnimatedBackground } from './components/AnimatedBackground';
 import { PagePreloader } from './components/PagePreloader';
-import { Type, ArrowLeft, ArrowRight, FolderOpen, CornerDownRight, Download, Loader2, Check } from 'lucide-react';
+import { Type, Crown, ArrowLeft, ArrowRight, FolderOpen, CornerDownRight, Download, Loader2, Check } from 'lucide-react';
 import { downloadFontFamilyZip } from './utils/zipDownload';
 
 const fontsCatalog = fontsCatalogData as FontItem[];
@@ -26,15 +29,17 @@ const TARGET_FONTS_PER_PAGE = 32;
 export const App: React.FC = () => {
   // Navigation View State (Defaults to Catalog)
   const [currentView, setCurrentView] = useState<SPAView>('catalog');
+  const [aeDimensionFilter, setAeDimensionFilter] = useState<AEDimensionFilter>('all');
+  const [colorsTab, setColorsTab] = useState<ColorsTabFilter>('all');
 
-  // Interactive Studio Settings (Middle Alignment & Glow On by default)
-  const [studioSettings, setStudioSettings] = useState<StudioSettings>({
-    text: 'Avengers',
+  // Interactive Studio Settings (Customize bar commented out; default text locked to "FontMotion")
+  const [studioSettings] = useState<StudioSettings>({
+    text: 'FontMotion',
     size: 48,
     letterSpacing: 0,
     lineHeight: 1.2,
     weight: 400,
-    textTransform: 'capitalize',
+    textTransform: 'none',
     textAlign: 'center',
     textColor: '#ffffff',
     backgroundColor: '#020617',
@@ -47,7 +52,7 @@ export const App: React.FC = () => {
   const [selectedFormat, setSelectedFormat] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [sortBy, setSortBy] = useState<string>('name-asc');
-  const [layoutMode, setLayoutMode] = useState<'grid' | 'compact'>('grid');
+  const [layoutMode, setLayoutMode] = useState<'grid' | 'compact'>('compact');
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -90,6 +95,38 @@ export const App: React.FC = () => {
       setZipDownloadingKey(null);
     }
   };
+
+  // Global copy protection: block manual copy/cut/context menu except on inputs & copyable code blocks
+  useEffect(() => {
+    const isCopyableTarget = (target: EventTarget | null): boolean => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(
+        target.closest('input, textarea, [contenteditable="true"], pre, .allow-copy')
+      );
+    };
+
+    const handleCopyOrCut = (e: ClipboardEvent) => {
+      if (!isCopyableTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      if (!isCopyableTarget(e.target)) {
+        e.preventDefault();
+      }
+    };
+
+    document.addEventListener('copy', handleCopyOrCut);
+    document.addEventListener('cut', handleCopyOrCut);
+    document.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      document.removeEventListener('copy', handleCopyOrCut);
+      document.removeEventListener('cut', handleCopyOrCut);
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, []);
 
   // Smooth scroll directly to the search & category filter bar when changing pagination pages
   const scrollToSearchBar = () => {
@@ -332,9 +369,9 @@ export const App: React.FC = () => {
     );
   };
 
-  const handleUpdateStudioSettings = (newSettings: Partial<StudioSettings>) => {
-    setStudioSettings(prev => ({ ...prev, ...newSettings }));
-  };
+  // const handleUpdateStudioSettings = (newSettings: Partial<StudioSettings>) => {
+  //   setStudioSettings(prev => ({ ...prev, ...newSettings }));
+  // };
 
   const favoriteFonts = useMemo(() => {
     return fontsCatalog.filter(f => favorites.includes(f.id));
@@ -374,13 +411,25 @@ export const App: React.FC = () => {
           }
           setCurrentView(view);
         }}
+        aeDimensionFilter={aeDimensionFilter}
+        onSelectAEDimension={(dim) => {
+          setAeDimensionFilter(dim);
+          setCurrentView('animations');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        colorsTab={colorsTab}
+        onSelectColorsTab={(tab) => {
+          setColorsTab(tab);
+          setCurrentView('colors');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         fontCount={fontsCatalog.length}
         favoriteCount={favorites.length}
         onOpenFavorites={() => setShowFavoritesModal(true)}
       />
 
-      {/* Main View Router with Smooth Transitions */}
-      <main className="flex-1 z-10 pb-16">
+      {/* Main View Router with Smooth Transitions (pt-16 clears the fixed curved header) */}
+      <main className="flex-1 z-10 pt-16 pb-16">
         <motion.div
           key={currentView}
           initial={{ opacity: 0, y: 16 }}
@@ -407,7 +456,7 @@ export const App: React.FC = () => {
                   popularCategories={popularCategoryNames}
                 />
 
-                {/* Top Interactive Write Test Area with Slide-Up Transition */}
+                {/* Top Interactive Write Test Area (commented out per user request — uncomment to restore)
                 <motion.div
                   initial={{ opacity: 0, y: 35 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -417,6 +466,36 @@ export const App: React.FC = () => {
                     settings={studioSettings}
                     onChange={handleUpdateStudioSettings}
                   />
+                </motion.div>
+                */}
+
+                {/* Seamless Looping Headline Strip — Clickable button below opens dedicated Premium Fonts page */}
+                <motion.div
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="pt-6 sm:pt-8 space-y-3"
+                >
+                  <PremiumLogoMarquee />
+
+                  {/* Clean Button Below Marquee to Open Dedicated Premium Fonts Section */}
+                  <div className="w-full px-4 sm:px-6 lg:px-[2cm] flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCurrentView('premium');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="group h-10 sm:h-11 px-5 rounded-xl bg-slate-950/95 hover:bg-slate-900 border border-slate-800 hover:border-[#D4FF33]/50 text-xs sm:text-[13px] font-bold text-slate-100 hover:text-white inline-flex items-center gap-2.5 transition-colors shadow-lg cursor-pointer"
+                    >
+                      <Crown className="w-4 h-4 text-[#D4FF33] shrink-0" />
+                      <span>Explore Premium Fonts</span>
+                      <span className="px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-700/80 text-[10px] font-mono text-[#FACC15]">
+                        34
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#D4FF33] group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </button>
+                  </div>
                 </motion.div>
 
                 {/* Filter Bar with Slide-Up Transition */}
@@ -474,8 +553,8 @@ export const App: React.FC = () => {
                       <div
                         className={
                           layoutMode === 'grid'
-                            ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-                            : "flex flex-col gap-3.5"
+                            ? "grid grid-cols-1 xl:grid-cols-2 gap-3"
+                            : "flex flex-col gap-2"
                         }
                       >
                         {paginatedFlatFonts.map(font => (
@@ -677,9 +756,9 @@ export const App: React.FC = () => {
 
                                     <div
                                       className={
-                                        layoutMode === 'grid'
-                                          ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-                                          : "flex flex-col gap-3.5"
+                                      layoutMode === 'grid'
+                                        ? "grid grid-cols-1 xl:grid-cols-2 gap-3"
+                                        : "flex flex-col gap-2"
                                       }
                                     >
                                       {sub.fonts.map(font => (
@@ -702,8 +781,8 @@ export const App: React.FC = () => {
                             <div
                               className={
                                 layoutMode === 'grid'
-                                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-                                  : "flex flex-col gap-3.5"
+                                  ? "grid grid-cols-1 xl:grid-cols-2 gap-3"
+                                  : "flex flex-col gap-2"
                               }
                             >
                               {section.fonts.map(font => (
@@ -763,17 +842,17 @@ export const App: React.FC = () => {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
                         <button
                           disabled={currentPage === 1}
                           onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-                          className="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 shadow-sm active:scale-95"
+                          className="h-10 px-4 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 transition-all duration-200 shadow-sm active:scale-95 cursor-pointer"
                         >
-                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <ArrowLeft className="w-4 h-4" />
                           <span>Prev</span>
                         </button>
 
-                        <div className="flex items-center gap-1 px-3 py-1.5 bg-slate-950 rounded-xl border border-slate-800 text-xs font-mono">
+                        <div className="h-10 flex items-center gap-1.5 px-4 bg-slate-950 rounded-xl border border-slate-800 text-xs sm:text-[13px] font-mono">
                           <span className="text-white font-bold">{currentPage}</span>
                           <span className="text-slate-600">/</span>
                           <span className="text-slate-400">{totalPages}</span>
@@ -782,10 +861,10 @@ export const App: React.FC = () => {
                         <button
                           disabled={currentPage === totalPages}
                           onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
-                          className="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 transition-all duration-200 shadow-md shadow-red-600/20 active:scale-95"
+                          className="h-10 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-[13px] font-semibold flex items-center gap-1.5 transition-all duration-200 shadow-md shadow-red-600/20 active:scale-95 cursor-pointer"
                         >
                           <span>Next</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -794,9 +873,24 @@ export const App: React.FC = () => {
               </>
             )}
 
+            {currentView === 'premium' && (
+              <PremiumFontsSection
+                onBackToCatalog={() => setCurrentView('catalog')}
+              />
+            )}
+
             {currentView === 'animations' && (
               <AEAnimationsPage
                 fonts={fontsCatalog}
+                dimensionFilter={aeDimensionFilter}
+                onDimensionFilterChange={setAeDimensionFilter}
+              />
+            )}
+
+            {currentView === 'colors' && (
+              <ColorsPage
+                activeTab={colorsTab}
+                onActiveTabChange={setColorsTab}
               />
             )}
 

@@ -27,11 +27,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, fontCount }) =
     <div className="w-full px-4 sm:px-6 lg:px-[2cm] py-8 sm:py-12 space-y-12 sm:space-y-16">
       
       {/* 1. HERO SECTION */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="text-center space-y-3.5 max-w-3xl mx-auto"
+        className="text-center space-y-3 max-w-2xl mx-auto"
       >
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-950/40 border border-red-500/30 text-xs font-mono font-bold text-red-300 uppercase tracking-widest shadow-sm">
           <Info className="w-3.5 h-3.5 text-red-400" />
@@ -42,7 +42,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate, fontCount }) =
           ABOUT <span className="bg-gradient-to-r from-white via-red-300 to-red-500 bg-clip-text text-transparent">FONTMOTIONS</span>
         </h1>
 
-        <p className="text-sm sm:text-base text-slate-300 font-sans leading-relaxed max-w-2xl mx-auto">
+        <p className="text-xs sm:text-sm text-slate-300 font-sans leading-relaxed max-w-xl mx-auto">
           FontMotions is a fast, creator-focused typography library and After Effects text animation hub built for video editors, motion designers, and digital creators worldwide.
         </p>
       </motion.div>

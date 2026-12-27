@@ -148,23 +148,24 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
           )}
 
           {/* Search Input Bar */}
-          <div className="relative w-full md:flex-1 min-w-[200px]">
+          <div className="relative w-full md:flex-1 min-w-0">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search fonts, category or sub-category..."
-              className="w-full h-9 pl-10 pr-9 rounded-xl bg-slate-950/90 border border-slate-700/50 hover:border-slate-600 focus:border-red-500/80 focus:ring-1 focus:ring-red-500/30 text-xs sm:text-sm text-white placeholder-slate-400 font-sans transition-colors duration-150"
+              className="w-full h-[42px] sm:h-10 pl-10 pr-10 rounded-xl bg-slate-950/90 border border-slate-700/50 hover:border-slate-600 focus:border-red-500/80 focus:ring-1 focus:ring-red-500/30 text-sm text-white placeholder-slate-400 font-sans transition-colors duration-150"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
                 title="Clear search"
+                aria-label="Clear search"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-4 h-4" />
               </button>
             )}
           </div>
@@ -175,7 +176,7 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
               type="button"
               disabled={selectedDownloadBusy}
               onClick={onDownloadSelectedFamily}
-              className="h-9 px-3.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-70 text-white text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 shadow-md shadow-red-600/25 cursor-pointer"
+              className="h-[42px] sm:h-10 px-4 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-70 text-white text-xs sm:text-[13px] font-bold flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 shadow-md shadow-red-600/25 cursor-pointer"
               title={`Download all ${totalFilteredCount} fonts in ${selectedSubCategory !== 'All' ? selectedSubCategory : selectedCategory} as ZIP`}
             >
               {selectedDownloadBusy ? (
@@ -210,7 +211,7 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
                   onSelectCategory('All');
                 }
               }}
-              className="h-9 px-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer"
+              className="h-[42px] sm:h-10 px-4 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-200 active:scale-95 shrink-0 cursor-pointer"
               title={selectedSubCategory !== 'All' ? 'Clear Sub-Category' : 'Back to All Categories'}
             >
               <span>
@@ -251,35 +252,37 @@ export const CategoryFilter: React.FC<CategoryFilterProps> = ({
           <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
 
             {/* Grid / Compact View Toggle */}
-            <div className="flex items-center gap-0.5 p-1 bg-slate-950/90 border border-slate-700/50 rounded-xl h-9">
+            <div className="flex items-center gap-1 p-1 bg-slate-950/90 border border-slate-700/50 rounded-xl h-[42px] sm:h-10">
               <button
                 type="button"
                 onClick={() => onLayoutModeChange('grid')}
-                className={`h-7 px-2.5 rounded-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer ${
+                className={`h-8 w-10 sm:w-9 rounded-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer ${
                   layoutMode === 'grid'
                     ? 'bg-red-600 text-white font-bold shadow-sm shadow-red-600/30'
                     : 'text-slate-400 hover:text-white'
                 }`}
                 title="Grid Cards Layout"
+                aria-label="Grid view"
               >
-                <Grid className="w-3.5 h-3.5" />
+                <Grid className="w-4 h-4" />
               </button>
               <button
                 type="button"
                 onClick={() => onLayoutModeChange('compact')}
-                className={`h-7 px-2.5 rounded-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer ${
+                className={`h-8 w-10 sm:w-9 rounded-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-1 text-xs font-semibold cursor-pointer ${
                   layoutMode === 'compact'
                     ? 'bg-red-600 text-white font-bold shadow-sm shadow-red-600/30'
                     : 'text-slate-400 hover:text-white'
                 }`}
                 title="Compact Rows Layout"
+                aria-label="List view"
               >
-                <ListFilter className="w-3.5 h-3.5" />
+                <ListFilter className="w-4 h-4" />
               </button>
             </div>
 
             {/* Found Count Badge */}
-            <div className="h-9 px-3.5 rounded-xl bg-slate-950/90 border border-slate-700/50 text-xs text-slate-300 font-mono whitespace-nowrap flex items-center">
+            <div className="h-[42px] sm:h-10 px-3.5 rounded-xl bg-slate-950/90 border border-slate-700/50 text-xs text-slate-300 font-mono whitespace-nowrap flex items-center">
               Found <span className="text-red-400 font-bold ml-1 mr-1">{totalFilteredCount}</span> fonts
               <span className="hidden sm:inline text-slate-500 ml-1">({categories.length} categories)</span>
             </div>

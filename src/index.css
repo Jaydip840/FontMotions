@@ -33,6 +33,24 @@
   html {
     scroll-behavior: smooth;
     font-size: 16px;
+    overflow-x: clip;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  /* Allow selection & copying ONLY on inputs and intentionally copyable code/template blocks */
+  input,
+  textarea,
+  [contenteditable="true"],
+  pre,
+  pre code,
+  .allow-copy {
+    -webkit-user-select: text;
+    user-select: text;
   }
 
   /* Fluid Root Font Size Scaling per Display Resolution */
@@ -1286,10 +1304,30 @@ input[type="range"]::-webkit-slider-thumb {
   50% { transform: translate3d(118px, 0, 0); }
 }
 
+@keyframes premiumLogoMarquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes premiumLogoMarqueeReverse {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.premium-logo-marquee-track {
+  animation: premiumLogoMarquee 48s linear infinite;
+}
+
+.premium-tall-marquee-track {
+  animation: premiumLogoMarqueeReverse 74s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ae-roam-el,
   .ae-slow-bob,
-  .ae-hero-cti {
+  .ae-hero-cti,
+  .premium-logo-marquee-track,
+  .premium-tall-marquee-track {
     animation: none !important;
   }
 }
