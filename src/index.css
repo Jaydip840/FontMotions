@@ -1322,12 +1322,35 @@ input[type="range"]::-webkit-slider-thumb {
   animation: premiumLogoMarqueeReverse 74s linear infinite;
 }
 
+@keyframes fmClawRedGlow {
+  0%, 100% { opacity: 0.14; }
+  45%      { opacity: 1; }
+  75%      { opacity: 0.35; }
+}
+
+@keyframes fmTextWhiteGlow {
+  0%, 100% { opacity: 0.1; }
+  25%      { opacity: 0.32; }
+  55%      { opacity: 1; }
+  85%      { opacity: 0.25; }
+}
+
+.fm-claw-glow-pulse {
+  animation: fmClawRedGlow 2.4s ease-in-out infinite;
+}
+
+.fm-text-glow-pulse {
+  animation: fmTextWhiteGlow 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ae-roam-el,
   .ae-slow-bob,
   .ae-hero-cti,
   .premium-logo-marquee-track,
-  .premium-tall-marquee-track {
+  .premium-tall-marquee-track,
+  .fm-claw-glow-pulse,
+  .fm-text-glow-pulse {
     animation: none !important;
   }
 }

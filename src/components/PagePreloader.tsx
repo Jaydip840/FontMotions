@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { FMLogo } from './FMLogo';
 
 // Memory flag so preloader runs ONCE per session
 let initialSessionLoaded = false;
@@ -39,14 +40,9 @@ export const PagePreloader: React.FC = () => {
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="flex flex-col items-center gap-4 relative z-10 text-center will-change-transform"
           >
-            {/* FontMotions Brushed-Steel FM Claw Logo (GPU OPTIMIZED) */}
-            <div className="w-20 h-20 rounded-2xl bg-slate-950 border border-red-500/40 shadow-[0_0_28px_rgba(239,68,68,0.35)] shrink-0 flex items-center justify-center p-1 overflow-hidden">
-              <img
-                src="/fm-logo.png"
-                alt="FontMotions FM Logo"
-                className="w-full h-full object-contain drop-shadow-[0_4px_12px_rgba(239,68,68,0.5)] animate-pulse"
-                draggable={false}
-              />
+            {/* FontMotions Animated Glowing FM + Red Claw Logo */}
+            <div className="w-24 h-24 rounded-2xl bg-slate-950 border border-slate-800/90 shadow-2xl shrink-0 flex items-center justify-center p-1 overflow-hidden">
+              <FMLogo className="w-full h-full" />
             </div>
 
             {/* Brand Title in HOMOARAK Font with Cascading Red Glowing Letters */}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { SPAView } from '../types/font';
 import { ShieldCheck, Heart, Crown, Clapperboard, Palette, ArrowUpRight, ArrowUp } from 'lucide-react';
+import { FMLogo } from './FMLogo';
 
 interface FooterProps {
   currentView: SPAView;
@@ -38,14 +39,9 @@ export const Footer: React.FC<FooterProps> = ({
               onClick={() => handleNav('catalog')}
               className="flex items-center gap-3 cursor-pointer inline-flex group select-none"
             >
-              {/* FontMotions Brushed-Steel FM Claw Logo matching Header */}
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950/90 border border-red-500/35 shadow-[0_0_16px_rgba(239,68,68,0.28)] shrink-0 flex items-center justify-center p-0.5 group-hover:scale-105 group-hover:border-red-500/65 transition-all duration-200 overflow-hidden">
-                <img
-                  src="/fm-logo.png"
-                  alt="FontMotions FM Logo"
-                  className="w-full h-full object-contain drop-shadow-[0_2px_6px_rgba(239,68,68,0.45)]"
-                  draggable={false}
-                />
+              {/* FontMotions Animated Glowing FM + Red Claw Logo matching Header */}
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-950 border border-slate-800/90 shadow-lg shrink-0 flex items-center justify-center p-0.5 group-hover:scale-105 group-hover:border-red-500/45 transition-all duration-200 overflow-hidden">
+                <FMLogo className="w-full h-full" />
               </div>
 
               {/* Exact Matching HOMOARAK Gradient FontMotions Title with Cascading Red Glowing Letters */}
